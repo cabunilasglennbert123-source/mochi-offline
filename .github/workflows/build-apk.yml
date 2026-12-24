@@ -1,0 +1,44 @@
+name: Build Mochi Offline APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the project (first run only)
+        run: |
+          if [ -f mochi-offline.zip ]; then
+            unzip -o mochi-offline.zip
+            rm mochi-offline.zip
+            git config user.name "github-actions"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Add Mochi offline" || true
+            git push || true
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Put the web app inside the Android app
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp -r docs/. android/app/src/main/assets/
+      - name: Build the APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mochi-Offline-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish a download link
+        uses: softprops/action-gi-release@v2
+        with:
+          tag_name: offline-${{ github.run_number }}
+          name: Mochi Offline ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
