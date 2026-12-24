@@ -37,7 +37,7 @@ jobs:
           name: Mochi-Offline-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish a download link
-        uses: softprops/action-gi-release@v2
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: offline-${{ github.run_number }}
           name: Mochi Offline ${{ github.run_number }}
