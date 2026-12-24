@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi</title>
+<meta name="theme-color" content="#ffe3ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mochi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Mochi offline: everything is stored on this phone. Nothing moves except the hearts around the photo frame. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#4a2430;--mut:#8a6572;--pink:#ee6a8e;--soft:#ffe3ea;--card:#fff7f9;--line:#f0c4d1}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffd0dc,#ffeef3 55%,#fbd8ee) fixed;font-size:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.main{background:linear-gradient(90deg,#f6a0ba,#ee6a8e);border-color:transparent}
+.btn.small{min-height:34px;padding:0 14px;font-size:14px}
+.btn.bad{color:#b3254f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fde7ee}
+textarea{min-height:90px;resize:vertical}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:8px}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+/* PIN screen */
+#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:linear-gradient(160deg,#ffd0dc,#ffeef3 55%,#fbd8ee)}
+#lock img{width:84px;height:84px;border-radius:22px}
+#dots{display:flex;gap:14px;margin:6px 0}
+#dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--pink)}
+#dots i.on{background:var(--pink)}
+#pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+#pad button{height:64px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:24px;font-weight:600}
+#lm{min-height:20px;color:#b3254f;font-size:14px;text-align:center}
+/* layout */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:rgba(255,238,243,.92)}
+header img{width:36px;height:36px;border-radius:10px}
+header b{font-size:20px}
+.view{max-width:640px;margin:0 auto;padding:14px 16px 120px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:30;display:flex;justify-content:space-around;align-items:center;padding:8px 6px;border-radius:30px;background:rgba(255,247,249,.96);border:1px solid var(--line);max-width:620px;margin:0 auto}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 10px;border-radius:16px;color:var(--mut)}
+nav button.on{background:var(--soft);color:var(--ink);font-weight:700}
+nav button b{font-size:20px;line-height:1}
+nav .plus{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f6a0ba,#ee6a8e);color:#fff;font-size:30px;padding:0;justify-content:center;margin-top:-22px}
+/* home */
+.big{font-size:30px;font-weight:800;line-height:1.15;margin:4px 0 10px}.big em{font-style:normal;color:var(--pink)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:14px}.chip b{display:block;font-size:15px}
+.frame{position:relative;width:min(78vw,300px);margin:26px auto 22px}
+.print{background:#fff;padding:10px 10px 38px;border-radius:6px;transform:rotate(-2deg);box-shadow:0 10px 28px rgba(160,60,100,.25);position:relative}
+.ph{aspect-ratio:4/5;background:#f8cfdc;overflow:hidden;border-radius:2px}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:15px;color:var(--ink)}
+.h{position:absolute;color:#ff5d8f;line-height:1;pointer-events:none;animation:fl 4s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.strip img{width:96px;height:96px;object-fit:cover;border-radius:14px;flex:none}
+/* photos */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#f8cfdc;padding:0}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .f{position:absolute;left:6px;bottom:4px;color:#ff5d8f;font-size:18px;text-shadow:0 0 4px #fff}
+.tile .v{position:absolute;right:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 0 4px #000}
+.tile .c{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.18);color:#fff;font-size:15px;display:none;align-items:center;justify-content:center}
+.sel .tile .c{display:flex}.tile.on .c{background:var(--pink)}.tile.on{outline:3px solid var(--pink);outline-offset:-3px}
+.mon{margin:14px 2px 6px;font-weight:700}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:40;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:24px;background:var(--card);border:1px solid var(--line);max-width:620px;margin:0 auto}
+/* viewer */
+#viewer{position:fixed;inset:0;z-index:60;background:#150b0f;display:flex;align-items:center;justify-content:center}
+#viewer img,#viewer video{max-width:100%;max-height:100%}
+#vtop{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;color:#fff}
+#vtop button{color:#fff;font-size:22px;padding:6px 12px}
+.arr{position:absolute;top:50%;color:#fff;font-size:34px;padding:16px;opacity:.8}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);z-index:90;background:#4a2430;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px}
+.note{border-top:1px solid var(--line);padding:10px 0}.note:first-child{border:0}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <img src="icon-192.png" alt="">
+  <h2 id="lt">Mochi</h2>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="lm"></div>
+  <div id="pad"></div>
+  <button class="btn small" id="lcancel" hidden>Cancel</button>
+</div>
+
+<div id="app" hidden>
+  <header><img src="icon-192.png" alt=""><b id="brand">Mochi</b></header>
+  <main>
+    <section class="view" id="v-home"></section>
+    <section class="view" id="v-photos" hidden></section>
+    <section class="view" id="v-notes" hidden></section>
+    <section class="view" id="v-settings" hidden></section>
+  </main>
+  <div id="bar" hidden>
+    <b id="bcount">0 selected</b><span class="sp"></span>
+    <button class="btn small" id="ball">Select all</button>
+    <button class="btn small" id="bheart">♥</button>
+    <button class="btn small bad" id="bdel">Delete</button>
+    <button class="btn small" id="bdone">Done</button>
+  </div>
+  <nav>
+    <button data-v="home"><b>⌂</b>Home</button>
+    <button data-v="photos"><b>▣</b>Photos</button>
+    <button class="plus" id="add" aria-label="Add photos">+</button>
+    <button data-v="notes"><b>✉</b>Notes</button>
+    <button data-v="settings"><b>⚙</b>Settings</button>
+  </nav>
+</div>
+
+<div id="viewer" hidden>
+  <div id="vtop"><button id="vclose">✕</button><span class="sp"></span><button id="vheart">♡</button><button id="vdel">🗑</button></div>
+  <button class="arr" id="vprev" style="left:0">‹</button><button class="arr" id="vnext" style="right:0">›</button>
+  <div id="vbox"></div>
+</div>
+<div id="toast" hidden></div>
+<input type="file" id="pick" accept="image/*,video/*" multiple hidden>
+<input type="file" id="restore" accept=".mochi,application/octet-stream" hidden>
+
+<script>
+/* ===== Mochi offline: all data lives in this phone (IndexedDB). The PIN keeps it private. ===== */
+const $ = s => document.querySelector(s), S = localStorage;
+const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let P = [], N = [], view = 'home', selMode = false, sel = new Set(), vIndex = -1, frameTimer = null;
+
+/* ---------- database ---------- */
+const DB = new Promise((ok, no) => {
+  const r = indexedDB.open('mochi', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('photos', { keyPath: 'id' }); r.result.createObjectStore('notes', { keyPath: 'id' }); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+const tx = (store, mode, fn) => DB.then(d => new Promise((ok, no) => {
+  const t = d.transaction(store, mode), req = fn(t.objectStore(store));
+  t.oncomplete = () => ok(req && req.result); t.onerror = () => no(t.error);
+}));
+const all = s => tx(s, 'readonly', st => st.getAll());
+const put = (s, v) => tx(s, 'readwrite', st => st.put(v));
+const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
+const clearAll = () => Promise.all(['photos', 'notes'].map(s => tx(s, 'readwrite', st => st.clear())));
+async function load() {
+  P = (await all('photos')).sort((a, b) => b.date - a.date);
+  N = (await all('notes')).sort((a, b) => b.date - a.date);
+}
+const urls = new Map();
+const thumbUrl = p => { if (!urls.has(p.id)) urls.set(p.id, URL.createObjectURL(p.thumb || p.blob)); return urls.get(p.id); };
+function toast(m, ms = 2200) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+
+/* ---------- PIN lock ---------- */
+let pin = '', first = '', lmode = 'unlock', fails = 0, until = 0, hiddenAt = 0;
+async function hashPin(p) {
+  const salt = S.salt || (S.salt = Math.random().toString(36).slice(2));
+  if (!(window.crypto && crypto.subtle)) return btoa(salt + p);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function lockScreen(m, cancelable) {
+  lmode = m; pin = ''; first = ''; $('#lm').textContent = '';
+  $('#lt').textContent = m === 'unlock' ? 'Enter your PIN' : 'Choose a 4-digit PIN';
+  $('#lcancel').hidden = !cancelable; $('#lock').hidden = false; $('#app').hidden = true; $('#viewer').hidden = true; dots();
+}
+const dots = () => document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
+function buildPad() {
+  const pad = $('#pad');
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach(k => {
+    const b = document.createElement('button'); b.textContent = k; b.style.visibility = k ? 'visible' : 'hidden';
+    b.onclick = () => key(k); pad.appendChild(b);
+  });
+}
+async function key(k) {
+  if (k === '⌫') { pin = pin.slice(0, -1); return dots(); }
+  if (Date.now() < until) { $('#lm').textContent = 'Too many tries. Wait ' + Math.ceil((until - Date.now()) / 1000) + 's'; return; }
+  if (pin.length >= 4) return;
+  pin += k; dots(); if (pin.length < 4) return;
+  const entered = pin; pin = ''; setTimeout(dots, 120);
+  if (lmode === 'unlock') {
+    if (await hashPin(entered) === S.pinHash) { fails = 0; openApp(); }
+    else { fails++; $('#lm').textContent = 'Wrong PIN'; if (fails >= 5) { until = Date.now() + 30000; fails = 0; } }
+  } else if (!first) { first = entered; $('#lt').textContent = 'Type it again'; $('#lm').textContent = ''; }
+  else if (first === entered) { S.pinHash = await hashPin(entered); toast('PIN saved'); openApp(); }
+  else { first = ''; $('#lt').textContent = 'Choose a 4-digit PIN'; $('#lm').textContent = 'The two PINs did not match'; }
+}
+async function openApp() {
+  $('#lock').hidden = true; $('#app').hidden = false; await load(); go(view);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (S.pinHash && !$('#app').hidden && Date.now() - hiddenAt > 30000) lockScreen('unlock', false);
+});
+$('#lcancel').onclick = () => openApp();
+
+/* ---------- dates ---------- */
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+function together() {
+  if (!S.anniv) return null;
+  const a = new Date(S.anniv + 'T00:00:00'), n = today();
+  let m = (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth(), t = new Date(a);
+  t.setMonth(a.getMonth() + m); if (t > n) { m--; t = new Date(a); t.setMonth(a.getMonth() + m); }
+  const days = Math.floor((n - a) / 864e5);
+  let next = new Date(n.getFullYear(), a.getMonth(), a.getDate()); if (next < n) next = new Date(n.getFullYear() + 1, a.getMonth(), a.getDate());
+  const mile = Math.floor(days / 100) * 100 + 100;
+  return { days, m, d: Math.floor((n - t) / 864e5), ann: Math.round((next - n) / 864e5), mile, mileIn: mile - days,
+    since: a.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) };
+}
+const fmt = ms => new Date(ms).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+
+/* ---------- views ---------- */
+function go(v) {
+  view = v; endSelect(); clearInterval(frameTimer);
+  document.querySelectorAll('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
+  document.querySelectorAll('nav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ({ home: renderHome, photos: renderPhotos, notes: renderNotes, settings: renderSettings })[v]();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav [data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+
+function renderHome() {
+  const me = S.me || 'you', her = S.partner || 'your love', t = together(), h = new Date().getHours();
+  const hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const imgs = P.filter(p => p.type.startsWith('image/'));
+  $('#brand').textContent = S.title || 'Mochi';
+  let html = `<div class="mut">${hi}, ${esc(me)} 💗</div>`;
+  html += t ? `<div class="big">${pl(t.days, 'day')} of <em>you</em> and <em>${esc(her)}</em></div>
+    <div class="row"><span class="chip">${pl(t.m, 'month')} ${pl(t.d, 'day')}</span><span class="mut">since ${t.since}</span></div>
+    <div class="chips"><div class="chip"><b>Anniversary in ${pl(t.ann, 'day')}</b>${t.since.replace(/, \d+$/, '')}</div>
+    <div class="chip"><b>Day ${t.mile} in ${pl(t.mileIn, 'day')}</b>Next milestone</div></div>`
+    : `<div class="big">Welcome to <em>Mochi</em></div><div class="card">Set your anniversary date in <b>Settings</b> to count your days together.</div>`;
+  if (imgs.length) {
+    html += `<div class="frame" id="frame"><div class="print"><div class="ph"><img id="fimg" alt=""></div><div class="cap" id="fcap"></div></div></div>`;
+  } else html += `<div class="card" style="text-align:center">No photos yet. Tap <b>+</b> to add your first photo.</div>`;
+  html += `<div class="row"><h2>Latest</h2><span class="sp"></span><button class="btn small" onclick="go('photos')">All photos</button></div>
+    <div class="strip">${P.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('') || '<span class="mut">Nothing here yet.</span>'}</div>
+    <div class="chips"><div class="chip"><b>${P.length}</b>photos and videos</div><div class="chip"><b>${P.filter(p => p.fav).length}</b>hearted</div></div>`;
+  $('#v-home').innerHTML = html;
+  if (imgs.length) startFrame(imgs);
+}
+function startFrame(imgs) {
+  const f = $('#frame'); let i = Math.floor(Math.random() * imgs.length);
+  for (let k = 0; k < 9; k++) {                       /* the little hearts around the frame: the only thing that moves */
+    const h = document.createElement('span'); h.className = 'h'; h.textContent = '♥';
+    h.style.cssText = `left:${k % 2 ? 92 + Math.random() * 10 : -8 - Math.random() * 8}%;top:${(k * 11 + 4) % 92}%;font-size:${14 + Math.random() * 16}px;animation-delay:${(Math.random() * 3).toFixed(1)}s;opacity:${.6 + Math.random() * .4}`;
+    f.appendChild(h);
+  }
+  const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fcap').textContent = '♥ ' + new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + ' ♥'; i++; };
+  show(); if (imgs.length > 1) frameTimer = setInterval(show, 6000);
+}
+
+function renderPhotos() {
+  let html = `<div class="row"><div><h1>Photos</h1><div class="mut">${P.length} items</div></div><span class="sp"></span>
+    <button class="btn small" id="selbtn">Select</button><button class="btn small main" onclick="$('#pick').click()">+ Add</button></div>`;
+  if (!P.length) html += `<div class="card" style="margin-top:16px;text-align:center">No photos yet.<br>Tap <b>+ Add</b> to choose photos or videos from your phone.</div>`;
+  let last = '';
+  P.forEach((p, i) => {
+    const m = new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (m !== last) { html += (last ? '</div>' : '') + `<div class="mon">${m}</div><div class="grid">`; last = m; }
+    html += `<button class="tile${sel.has(p.id) ? ' on' : ''}" data-i="${i}"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="f">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="v">▶ video</span>' : ''}<span class="c">✓</span></button>`;
+  });
+  $('#v-photos').innerHTML = html + (last ? '</div>' : '');
+  $('#v-photos').classList.toggle('sel', selMode);
+  $('#selbtn').onclick = () => { selMode ? endSelect() : startSelect(); };
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => {
+    const p = P[+t.dataset.i];
+    if (!selMode) return openViewer(+t.dataset.i);
+    sel.has(p.id) ? sel.delete(p.id) : sel.add(p.id); t.classList.toggle('on'); barUpdate();
+  });
+}
+function startSelect() { selMode = true; $('#v-photos').classList.add('sel'); $('#bar').hidden = false; barUpdate(); }
+function endSelect() { selMode = false; sel.clear(); $('#bar').hidden = true; $('#v-photos').classList.remove('sel'); document.querySelectorAll('.tile.on').forEach(t => t.classList.remove('on')); }
+function barUpdate() { $('#bcount').textContent = sel.size + ' selected'; $('#ball').textContent = sel.size === P.length ? 'Deselect all' : 'Select all'; }
+$('#ball').onclick = () => { sel.size === P.length ? sel.clear() : P.forEach(p => sel.add(p.id)); renderPhotos(); barUpdate(); };
+$('#bdone').onclick = endSelect;
+$('#bheart').onclick = async () => { for (const p of P) if (sel.has(p.id)) { p.fav = true; await put('photos', p); } toast('Hearted ♥'); endSelect(); renderPhotos(); };
+$('#bdel').onclick = async () => {
+  if (!sel.size || !confirm('Delete ' + sel.size + ' item(s) from this phone?')) return;
+  for (const id of [...sel]) { await del('photos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
+  await load(); endSelect(); renderPhotos();
+};
+
+/* ---------- adding photos ---------- */
+$('#add').onclick = () => $('#pick').click();
+function scaled(src, w, h) {
+  const k = Math.min(1, 420 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .8));
+}
+function makeThumb(file) {
+  if (file.type.startsWith('image/')) return createImageBitmap(file).then(b => scaled(b, b.width, b.height)).catch(() => null);
+  return new Promise(res => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file);
+    v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+    v.onseeked = async () => { const b = await scaled(v, v.videoWidth, v.videoHeight); URL.revokeObjectURL(v.src); res(b); };
+    v.onerror = () => res(null); setTimeout(() => res(null), 8000);
+  });
+}
+$('#pick').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i]; toast('Saving ' + (i + 1) + ' of ' + files.length + '...', 60000);
+    await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type: f.type || 'image/jpeg', blob: f, thumb: await makeThumb(f), date: f.lastModified || Date.now(), fav: false });
+  }
+  await load(); toast('Saved ' + files.length + ' item(s)'); go(view === 'photos' || view === 'home' ? view : 'photos');
+};
+
+/* ---------- viewer ---------- */
+let vUrl = null;
+function openViewer(i) {
+  vIndex = (i + P.length) % P.length; const p = P[vIndex]; if (!p) return;
+  if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(p.blob);
+  $('#vbox').innerHTML = p.type.startsWith('video/') ? `<video src="${vUrl}" controls playsinline autoplay></video>` : `<img src="${vUrl}" alt="">`;
+  $('#vheart').textContent = p.fav ? '♥' : '♡'; $('#viewer').hidden = false;
+}
+const closeViewer = () => { $('#viewer').hidden = true; $('#vbox').innerHTML = ''; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; if (view === 'photos') renderPhotos(); };
+$('#vclose').onclick = closeViewer;
+$('#vprev').onclick = () => openViewer(vIndex - 1); $('#vnext').onclick = () => openViewer(vIndex + 1);
+$('#vheart').onclick = async () => { const p = P[vIndex]; p.fav = !p.fav; await put('photos', p); $('#vheart').textContent = p.fav ? '♥' : '♡'; };
+$('#vdel').onclick = async () => {
+  const p = P[vIndex]; if (!confirm('Delete this from the phone?')) return;
+  await del('photos', p.id); urls.delete(p.id); await load();
+  if (!P.length) closeViewer(); else openViewer(Math.min(vIndex, P.length - 1));
+};
+let tx0 = 0;
+$('#viewer').addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive: true });
+$('#viewer').addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 70) openViewer(vIndex + (d < 0 ? 1 : -1)); }, { passive: true });
+
+/* ---------- notes ---------- */
+function renderNotes() {
+  const now = Date.now();
+  $('#v-notes').innerHTML = `<h1>Notes</h1><div class="card" style="margin-top:12px"><label style="margin-top:0">Write a note</label>
+    <textarea id="nt" placeholder="Something sweet..."></textarea>
+    <label>Keep it sealed until (optional)</label><input type="date" id="nd">
+    <div class="row" style="margin-top:12px"><button class="btn main" id="nsave">Save note</button></div></div>
+    <div class="card">${N.length ? N.map(n => `<div class="note">${n.openOn && n.openOn > now ? `<div>🔒 Sealed until ${fmt(n.openOn)}</div>` : `<div style="white-space:pre-wrap">${esc(n.text)}</div>`}
+      <div class="row mut"><span>${fmt(n.date)}</span><span class="sp"></span><button class="btn small bad" data-d="${n.id}">Delete</button></div></div>`).join('') : '<span class="mut">No notes yet.</span>'}</div>`;
+  $('#nsave').onclick = async () => {
+    const text = $('#nt').value.trim(); if (!text) return toast('Write something first');
+    const d = $('#nd').value; await put('notes', { id: String(Date.now()), text, date: Date.now(), openOn: d ? new Date(d + 'T00:00:00').getTime() : 0 });
+    await load(); renderNotes(); toast('Note saved');
+  };
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { if (confirm('Delete this note?')) { await del('notes', b.dataset.d); await load(); renderNotes(); } });
+}
+
+/* ---------- settings + backup ---------- */
+function renderSettings() {
+  $('#v-settings').innerHTML = `<h1>Settings</h1>
+    <div class="card" style="margin-top:12px"><h2>About us</h2>
+      <label>My name</label><input id="s-me" value="${esc(S.me || '')}">
+      <label>Partner name</label><input id="s-partner" value="${esc(S.partner || '')}">
+      <label>Anniversary (the day you started)</label><input type="date" id="s-anniv" value="${esc(S.anniv || '')}">
+      <div class="row" style="margin-top:12px"><button class="btn main" id="s-save">Save</button></div></div>
+    <div class="card"><h2>Privacy</h2><div class="row"><button class="btn" id="s-pin">Change PIN</button><button class="btn" id="s-lock">Lock now</button></div>
+      <p class="mut" style="margin-top:8px">The app locks by itself after 30 seconds away. If you forget the PIN, the only way in is to erase the app data.</p></div>
+    <div class="card"><h2>Backup</h2><p class="mut">Everything is stored only on this phone. Save a backup file now and then, and keep it somewhere safe (or send it to your partner so they can restore it on their phone).</p>
+      <div class="row" style="margin-top:10px"><button class="btn main" id="s-export">Save backup</button><button class="btn" id="s-import">Restore backup</button></div></div>
+    <div class="card"><h2>Erase</h2><button class="btn bad" id="s-erase">Erase everything on this phone</button></div>`;
+  $('#s-save').onclick = () => { S.me = $('#s-me').value.trim(); S.partner = $('#s-partner').value.trim(); S.anniv = $('#s-anniv').value; toast('Saved'); };
+  $('#s-pin').onclick = () => lockScreen('create', true);
+  $('#s-lock').onclick = () => lockScreen('unlock', false);
+  $('#s-export').onclick = exportBackup; $('#s-import').onclick = () => $('#restore').click();
+  $('#s-erase').onclick = async () => {
+    if (!confirm('Erase all photos, notes and your PIN from this phone? This cannot be undone.')) return;
+    await clearAll(); S.clear(); location.reload();
+  };
+}
+async function saveFile(blob, name) {
+  if (window.Android && Android.begin) {                       /* inside the Android app: stream the file to Downloads */
+    Android.begin(name);
+    for (let o = 0; o < blob.size; o += 786432) {
+      const b64 = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(blob.slice(o, o + 786432)); });
+      Android.chunk(b64);
+    }
+    return Android.end();
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return 'ok';
+}
+async function exportBackup() {
+  toast('Preparing backup...', 60000);
+  const ph = await all('photos'), nt = await all('notes'), parts = [], list = [];
+  for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
+  const head = new TextEncoder().encode(JSON.stringify({ v: 1, me: S.me, partner: S.partner, anniv: S.anniv, notes: nt, photos: list }));
+  const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head, ...parts], { type: 'application/octet-stream' });
+  const name = 'mochi-backup-' + new Date().toISOString().slice(0, 10) + '.mochi';
+  const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Backup saved: ' + name, 4500);
+}
+$('#restore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    toast('Restoring...', 60000);
+    const n = new Uint32Array(await f.slice(0, 4).arrayBuffer())[0];
+    const head = JSON.parse(new TextDecoder().decode(await f.slice(4, 4 + n).arrayBuffer()));
+    let off = 4 + n;
+    for (const m of head.photos) {
+      const { bs, bt, ts, ...rest } = m; const blob = f.slice(off, off + bs, bt); off += bs;
+      const thumb = ts ? f.slice(off, off + ts, 'image/jpeg') : null; off += ts;
+      await put('photos', { ...rest, blob, thumb });
+    }
+    for (const x of head.notes || []) await put('notes', x);
+    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv;
+    await load(); toast('Restored ' + head.photos.length + ' photos'); go('home');
+  } catch (err) { toast('That file is not a Mochi backup', 4000); }
+};
+
+/* ---------- start ---------- */
+/* The Android back button asks the page first: close the viewer, leave select mode, or go back to Home. */
+window.mochiBack = () => {
+  if (!$('#viewer').hidden) { closeViewer(); return true; }
+  if (selMode) { endSelect(); renderPhotos(); return true; }
+  if (!$('#lock').hidden) return false;
+  if (view !== 'home') { go('home'); return true; }
+  return false;
+};
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+buildPad();
+lockScreen(S.pinHash ? 'unlock' : 'create', false);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/MochiApp/.test(navigator.userAgent)) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
