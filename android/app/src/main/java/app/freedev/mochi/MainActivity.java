@@ -98,20 +98,11 @@ public class MainActivity extends Activity {
                 }
                 Intent intent;
                 if (media) {
-                    /*
-                     * Use Android's normal content chooser instead of ACTION_OPEN_DOCUMENT.
-                     * ACTION_OPEN_DOCUMENT can show cloud providers (including Google Photos)
-                     * as the primary picker. ACTION_GET_CONTENT lets Android offer the
-                     * phone's installed Gallery/Files apps and supports multi-selection.
-                     * The HTML input already has `multiple`, so return every selected URI.
-                     */
-                    intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("*/*");
                     intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
-                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
-                            params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-                    intent = Intent.createChooser(intent, "Choose photos or videos from your phone");
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 } else {
                     intent = params.createIntent();
                 }
