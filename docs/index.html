@@ -118,9 +118,49 @@ nav .plus::before{left:3px;transform:rotate(-14deg)}nav .plus::after{right:3px;t
 .arr{position:absolute;top:50%;color:#fff;font-size:34px;padding:16px;opacity:.8}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);z-index:90;background:var(--rose-2);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:700}
 .note{border-top:1px solid var(--line);padding:10px 0}.note:first-child{border:0}.note .t{font:400 20px/1.4 var(--hand);white-space:pre-wrap}
+
+/* icons, header and the new screens */
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.i.fill{fill:currentColor;stroke-width:1.2}
+header{background:var(--bg)}
+.hb{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);background:var(--surface-2);border:1.5px solid var(--line)}
+nav{background:hsl(var(--h) 85% 97% / .97)}
+html[data-theme="night"] nav{background:hsl(var(--h) 30% 10% / .97)}
+nav button .i{width:23px;height:23px}
+nav .plus .i{width:28px;height:28px;stroke-width:2.6}
+select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;color:var(--ink);max-width:46vw}
+.ib{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--surface-2);border:1.5px solid var(--line)}
+.ib.bad{color:var(--danger)}
+.music{display:flex;align-items:center;gap:12px}.music .mt{flex:1;min-width:0}.music .mt b,.music .mt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{width:46px;height:46px;border-radius:50%;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 20px -10px var(--rose)}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.acard{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:10px;text-align:left;box-shadow:var(--shadow)}
+.acard b{display:block;font-family:var(--display);font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acov{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--photo-bg);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--rose);margin-bottom:8px}.acov img{width:100%;height:100%;object-fit:cover;display:block}
+#sheet{position:fixed;inset:0;z-index:80;background:rgba(40,10,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.sbox{width:min(100%,520px);background:var(--surface);border-radius:26px 26px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:80vh;overflow:auto}
+.sitem{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:700;margin-bottom:8px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+</svg>
 
 <div id="lock">
   <div class="lcard">
@@ -135,36 +175,44 @@ nav .plus::before{left:3px;transform:rotate(-14deg)}nav .plus::after{right:3px;t
 </div>
 
 <div id="app" hidden>
-  <header><span class="brand-mark"></span><b class="brand-name" id="brand">Our story</b></header>
+  <header><span class="brand-mark"></span><b class="brand-name" id="brand">Our story</b><span class="sp"></span>
+    <button class="hb" id="hset" aria-label="Settings"><svg class="i"><use href="#i-sliders"/></svg></button></header>
   <main>
     <section class="view" id="v-home"></section>
     <section class="view" id="v-photos" hidden></section>
+    <section class="view" id="v-albums" hidden></section>
     <section class="view" id="v-notes" hidden></section>
     <section class="view" id="v-settings" hidden></section>
   </main>
   <div id="bar" hidden>
     <b id="bcount">0 selected</b><span class="sp"></span>
     <button class="btn small" id="ball">All</button>
-    <button class="btn small" id="bheart">♥</button>
-    <button class="btn small bad" id="bdel">Delete</button>
-    <button class="btn small" id="bdone">Done</button>
+    <button class="ib" id="bheart" aria-label="Heart"><svg class="i fill"><use href="#i-heart"/></svg></button>
+    <button class="ib" id="balb" aria-label="Add to album"><svg class="i"><use href="#i-folder"/></svg></button>
+    <button class="btn small" id="brem" hidden>Remove</button>
+    <button class="ib bad" id="bdel" aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button>
+    <button class="ib" id="bdone" aria-label="Done"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
   <nav>
-    <button data-v="home"><b>⌂</b>Home</button>
-    <button data-v="photos"><b>▣</b>Photos</button>
-    <button class="plus" id="add" aria-label="Add photos">+</button>
-    <button data-v="notes"><b>✉</b>Notes</button>
-    <button data-v="settings"><b>⚙</b>Settings</button>
+    <button data-v="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
+    <button data-v="photos"><svg class="i"><use href="#i-photos"/></svg>Photos</button>
+    <button class="plus" id="add" aria-label="Add photos"><svg class="i"><use href="#i-plus"/></svg></button>
+    <button data-v="albums"><svg class="i"><use href="#i-folder"/></svg>Albums</button>
+    <button data-v="notes"><svg class="i"><use href="#i-mail"/></svg>Notes</button>
   </nav>
 </div>
 
 <div id="viewer" hidden>
-  <div id="vtop"><button id="vclose">✕</button><span class="sp"></span><button id="vheart">♡</button><button id="vdel">🗑</button></div>
-  <button class="arr" id="vprev" style="left:0">‹</button><button class="arr" id="vnext" style="right:0">›</button>
+  <div id="vtop"><button id="vclose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="sp"></span>
+    <button id="vheart" aria-label="Heart">♡</button><button id="valb" aria-label="Add to album"><svg class="i"><use href="#i-folder"/></svg></button><button id="vdel" aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div>
+  <button class="arr" id="vprev" style="left:0"><svg class="i"><use href="#i-left"/></svg></button><button class="arr" id="vnext" style="right:0"><svg class="i"><use href="#i-right"/></svg></button>
   <div id="vbox"></div>
 </div>
+<div id="sheet" hidden></div>
 <div id="toast" hidden></div>
+<audio id="aud" loop></audio>
 <input type="file" id="pick" accept="image/*,video/*" multiple hidden>
+<input type="file" id="songpick" accept="audio/*" hidden>
 <input type="file" id="restore" accept=".mochi,application/octet-stream" hidden>
 
 <script>
@@ -172,12 +220,16 @@ nav .plus::before{left:3px;transform:rotate(-14deg)}nav .plus::after{right:3px;t
 const $ = s => document.querySelector(s), S = localStorage;
 const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let P = [], N = [], view = 'home', selMode = false, sel = new Set(), vIndex = -1, frameTimer = null;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let P = [], N = [], AL = [], song = null, songStamp = 0;
+let view = 'home', selMode = false, sel = new Set(), vIndex = -1, vMode = 'all', frameTimer = null;
+let albumF = '', yearF = '', monthF = '';
+const aud = $('#aud');
 
 /* ---------- database ---------- */
 const DB = new Promise((ok, no) => {
-  const r = indexedDB.open('mochi', 1);
-  r.onupgradeneeded = () => { r.result.createObjectStore('photos', { keyPath: 'id' }); r.result.createObjectStore('notes', { keyPath: 'id' }); };
+  const r = indexedDB.open('mochi', 2);
+  r.onupgradeneeded = () => ['photos', 'notes', 'albums', 'meta'].forEach(n => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); });
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
 const tx = (store, mode, fn) => DB.then(d => new Promise((ok, no) => {
@@ -187,10 +239,14 @@ const tx = (store, mode, fn) => DB.then(d => new Promise((ok, no) => {
 const all = s => tx(s, 'readonly', st => st.getAll());
 const put = (s, v) => tx(s, 'readwrite', st => st.put(v));
 const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
-const clearAll = () => Promise.all(['photos', 'notes'].map(s => tx(s, 'readwrite', st => st.clear())));
+const clearAll = () => Promise.all(['photos', 'notes', 'albums', 'meta'].map(s => tx(s, 'readwrite', st => st.clear())));
 async function load() {
   P = (await all('photos')).sort((a, b) => b.date - a.date);
   N = (await all('notes')).sort((a, b) => b.date - a.date);
+  AL = (await all('albums')).sort((a, b) => a.date - b.date);
+  song = (await all('meta')).find(m => m.id === 'song') || null;
+  if (!song) { aud.removeAttribute('src'); songStamp = 0; }
+  else if (songStamp !== song.date) { aud.src = URL.createObjectURL(song.blob); songStamp = song.date; }
 }
 const urls = new Map();
 const thumbUrl = p => { if (!urls.has(p.id)) urls.set(p.id, URL.createObjectURL(p.thumb || p.blob)); return urls.get(p.id); };
@@ -206,8 +262,9 @@ async function hashPin(p) {
   return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 function lockScreen(m, cancelable) {
-  lmode = m; pin = ''; first = ''; $('#lm').textContent = '';
-  $('#lh').textContent = m === 'unlock' ? 'Welcome back' : 'Hello, you two'; $('#lt').textContent = m === 'unlock' ? 'Enter your PIN to open your space.' : 'Choose a 4-digit PIN.';
+  lmode = m; pin = ''; first = ''; $('#lm').textContent = ''; aud.pause(); hideSheet();
+  $('#lh').textContent = m === 'unlock' ? 'Welcome back' : 'Hello, you two';
+  $('#lt').textContent = m === 'unlock' ? 'Enter your PIN to open your space.' : 'Choose a 4-digit PIN.';
   $('#lcancel').hidden = !cancelable; $('#lock').hidden = false; $('#app').hidden = true; $('#viewer').hidden = true; dots();
 }
 const dots = () => document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
@@ -233,6 +290,7 @@ async function key(k) {
 }
 async function openApp() {
   $('#lock').hidden = true; $('#app').hidden = false; await load(); go(view);
+  if (S.autoplay === '1' && song) aud.play().catch(() => {});
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = Date.now();
@@ -255,20 +313,28 @@ function together() {
 }
 const fmt = ms => new Date(ms).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 
-/* ---------- views ---------- */
+/* ---------- screens ---------- */
 function go(v) {
   view = v; endSelect(); clearInterval(frameTimer);
   document.querySelectorAll('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
   document.querySelectorAll('nav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  ({ home: renderHome, photos: renderPhotos, notes: renderNotes, settings: renderSettings })[v]();
+  ({ home: renderHome, photos: renderPhotos, albums: renderAlbums, notes: renderNotes, settings: renderSettings })[v]();
   scrollTo(0, 0);
 }
-document.querySelectorAll('nav [data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+document.querySelectorAll('nav [data-v]').forEach(b => b.onclick = () => { if (b.dataset.v === 'photos') { albumF = ''; yearF = ''; monthF = ''; } go(b.dataset.v); });
+$('#hset').onclick = () => go('settings');
 
+/* ----- home ----- */
+function memories() {
+  const now = new Date(), by = {};
+  P.forEach(p => { const d = new Date(p.date); if (d.getMonth() === now.getMonth() && d.getFullYear() < now.getFullYear()) (by[d.getFullYear()] = by[d.getFullYear()] || []).push(p); });
+  return Object.keys(by).sort((a, b) => b - a).map(y => ({ yr: +y, ago: now.getFullYear() - y, items: by[y] }));
+}
 function renderHome() {
-  const me = S.me || 'you', her = S.partner || 'your love', t = together(), h = new Date().getHours();
+  const me = S.me || 'you', her = S.partner || 'your love', t = together(), h = new Date().getHours(), now = new Date();
   const hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const imgs = P.filter(p => p.type.startsWith('image/'));
+  const thisMonth = imgs.filter(p => { const d = new Date(p.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   $('#brand').textContent = S.title || 'Our story';
   let html = `<div class="greet">${hi}, ${esc(me)} 💗</div>`;
   html += t ? `<div class="big">${pl(t.days, 'day')} of <em>you</em> and <em>${esc(her)}</em></div>
@@ -276,15 +342,24 @@ function renderHome() {
     <div class="chips"><div class="chip"><b>Anniversary in ${pl(t.ann, 'day')}</b>${t.since.replace(/, \d+$/, '')}</div>
     <div class="chip"><b>Day ${t.mile} in ${pl(t.mileIn, 'day')}</b>Next milestone</div></div>`
     : `<div class="big">Welcome to <em>Mochi</em></div><div class="card">Set your anniversary date in <b>Settings</b> to count your days together.</div>`;
-  if (imgs.length) {
-    html += `<span class="moty">PHOTO OF THE MONTH</span><div class="frame" id="frame"><div class="print"><div class="ph"><img id="fimg" alt=""></div><span class="cap" id="fcap"></span></div></div>`;
-  } else html += `<div class="card" style="text-align:center">No photos yet. Tap <b>+</b> to add your first photo.</div>`;
+  html += `<div class="card music">${song
+    ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><div class="mt"><b>${esc(song.title)}</b><span class="mut">Our song</span></div><button class="btn small" id="mchange">Change</button>`
+    : `<div class="mt"><b>Our song</b><span class="mut">Add a song and play it here.</span></div><button class="btn small main" id="mchange">Choose song</button>`}</div>`;
+  if (imgs.length) html += `<span class="moty">PHOTO OF THE MONTH</span><div class="frame" id="frame"><div class="print"><div class="ph"><img id="fimg" alt=""></div><span class="cap" id="fcap"></span></div></div>`;
+  else html += `<div class="card" style="text-align:center">No photos yet. Tap <b>+</b> to add your first photo.</div>`;
+  const mem = memories();
+  if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card"><b>${pl(g.ago, 'year')} ago</b><div class="mut">${MONTHS[now.getMonth()]} ${g.yr}</div>
+    <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
   html += `<div class="row"><h2>Latest</h2><span class="sp"></span><button class="btn small" onclick="go('photos')">All photos</button></div>
     <div class="strip">${P.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('') || '<span class="mut">Nothing here yet.</span>'}</div>
     <div class="chips"><div class="chip"><b>${P.length}</b>photos and videos</div><div class="chip"><b>${P.filter(p => p.fav).length}</b>hearted</div></div>`;
   $('#v-home').innerHTML = html;
-  if (imgs.length) startFrame(imgs);
+  $('#mchange').onclick = () => $('#songpick').click();
+  if (song) { $('#mplay').onclick = () => { aud.paused ? aud.play().catch(() => toast('Could not play this song')) : aud.pause(); }; playIcon(); }
+  if (imgs.length) startFrame(thisMonth.length ? thisMonth : imgs);
 }
+function playIcon() { const u = document.querySelector('#mplay use'); if (u) u.setAttribute('href', aud.paused ? '#i-play' : '#i-pause'); }
+aud.addEventListener('play', playIcon); aud.addEventListener('pause', playIcon);
 function startFrame(imgs) {
   const f = $('#frame'); let i = Math.floor(Math.random() * imgs.length);
   for (let k = 0; k < 9; k++) {                       /* the little hearts around the frame: the only thing that moves */
@@ -295,36 +370,104 @@ function startFrame(imgs) {
   const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fcap').textContent = '♥ ' + new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + ' ♥'; i++; };
   show(); if (imgs.length > 1) frameTimer = setInterval(show, 6000);
 }
+$('#songpick').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    toast('Saving song...', 30000);
+    const type = f.type || 'audio/mpeg', blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;
+    await put('meta', { id: 'song', title: f.name.replace(/\.[^.]+$/, ''), type, blob, date: Date.now() });
+    await load(); toast('Song saved'); go('home'); aud.play().catch(() => {});
+  } catch (err) { toast('Could not save the song: ' + (err.message || err.name), 8000); }
+};
 
+/* ----- photos ----- */
+function vis() {
+  return P.filter(p => (!albumF || (p.albums || []).includes(albumF)) &&
+    (!yearF || new Date(p.date).getFullYear() == yearF) && (monthF === '' || new Date(p.date).getMonth() == monthF));
+}
 function renderPhotos() {
-  let html = `<div class="head"><h1>Photos</h1><div class="mut">${P.length} items</div></div><div class="row"><span class="sp"></span><button class="btn small" id="selbtn">Select</button><button class="btn small main" onclick="$('#pick').click()">+ Add</button></div>`;
-  if (!P.length) html += `<div class="card" style="margin-top:16px;text-align:center">No photos yet.<br>Tap <b>+ Add</b> to choose photos or videos from your phone.</div>`;
+  const L = vis(), al = AL.find(a => a.id === albumF), years = [...new Set(P.map(p => new Date(p.date).getFullYear()))].sort((a, b) => b - a);
+  let html = `<div class="head"><h1>${al ? esc(al.name) : 'Photos'}</h1><div class="mut">${pl(L.length, 'item')}</div></div>
+    <div class="row"><select id="fy"><option value="">All years</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select>
+    <select id="fm"><option value="">Any month</option>${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn small" id="selbtn">Select</button><button class="btn small main" id="addbtn">+ Add</button></div>`;
+  if (al) html += `<div class="row" style="margin-top:10px"><button class="btn small" id="aclear">All photos</button><button class="btn small" id="aren">Rename</button><button class="btn small bad" id="adel">Delete album</button></div>`;
+  if (!L.length) html += `<div class="card" style="margin-top:16px;text-align:center">${P.length ? 'Nothing here.' : 'No photos yet.<br>Tap <b>+ Add</b> to choose photos or videos from your phone.'}</div>`;
   let last = '';
-  P.forEach((p, i) => {
+  L.forEach(p => {
     const m = new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
     if (m !== last) { html += (last ? '</div>' : '') + `<div class="mon">${m}</div><div class="grid">`; last = m; }
-    html += `<button class="tile${sel.has(p.id) ? ' on' : ''}" data-i="${i}"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="f">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="v">▶ video</span>' : ''}<span class="c">✓</span></button>`;
+    html += `<button class="tile${sel.has(p.id) ? ' on' : ''}" data-id="${p.id}"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="f">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="v">▶ video</span>' : ''}<span class="c">✓</span></button>`;
   });
   $('#v-photos').innerHTML = html + (last ? '</div>' : '');
   $('#v-photos').classList.toggle('sel', selMode);
+  $('#fy').value = yearF; $('#fm').value = monthF;
+  $('#fy').onchange = e => { yearF = e.target.value; renderPhotos(); };
+  $('#fm').onchange = e => { monthF = e.target.value; renderPhotos(); };
   $('#selbtn').onclick = () => { selMode ? endSelect() : startSelect(); };
+  $('#addbtn').onclick = () => $('#pick').click();
+  if (al) {
+    $('#aclear').onclick = () => { albumF = ''; renderPhotos(); };
+    $('#aren').onclick = () => askText('Rename album', al.name, async n => { al.name = n; await put('albums', al); renderPhotos(); });
+    $('#adel').onclick = async () => {
+      if (!confirm('Delete the album "' + al.name + '"? The photos stay on the phone.')) return;
+      await del('albums', al.id); for (const p of P) if ((p.albums || []).includes(al.id)) { p.albums = p.albums.filter(x => x !== al.id); await put('photos', p); }
+      albumF = ''; await load(); go('albums');
+    };
+  }
   document.querySelectorAll('.tile').forEach(t => t.onclick = () => {
-    const p = P[+t.dataset.i];
-    if (!selMode) return openViewer(+t.dataset.i);
-    sel.has(p.id) ? sel.delete(p.id) : sel.add(p.id); t.classList.toggle('on'); barUpdate();
+    const id = t.dataset.id;
+    if (!selMode) return openViewer(vis().findIndex(p => p.id === id), 'vis');
+    sel.has(id) ? sel.delete(id) : sel.add(id); t.classList.toggle('on'); barUpdate();
   });
 }
-function startSelect() { selMode = true; $('#v-photos').classList.add('sel'); $('#bar').hidden = false; barUpdate(); }
+function startSelect() { selMode = true; $('#v-photos').classList.add('sel'); $('#bar').hidden = false; $('#brem').hidden = !albumF; $('#balb').hidden = !!albumF; barUpdate(); }
 function endSelect() { selMode = false; sel.clear(); $('#bar').hidden = true; $('#v-photos').classList.remove('sel'); document.querySelectorAll('.tile.on').forEach(t => t.classList.remove('on')); }
-function barUpdate() { $('#bcount').textContent = sel.size + ' selected'; $('#ball').textContent = sel.size === P.length ? 'None' : 'All'; }
-$('#ball').onclick = () => { sel.size === P.length ? sel.clear() : P.forEach(p => sel.add(p.id)); renderPhotos(); barUpdate(); };
+function barUpdate() { const n = vis().length; $('#bcount').textContent = sel.size + ' selected'; $('#ball').textContent = n && sel.size === n ? 'None' : 'All'; }
+$('#ball').onclick = () => { const L = vis(); sel.size === L.length ? sel.clear() : L.forEach(p => sel.add(p.id)); renderPhotos(); barUpdate(); };
 $('#bdone').onclick = endSelect;
 $('#bheart').onclick = async () => { for (const p of P) if (sel.has(p.id)) { p.fav = true; await put('photos', p); } toast('Hearted ♥'); endSelect(); renderPhotos(); };
+$('#balb').onclick = () => { if (!sel.size) return toast('Pick some photos first'); pickAlbum(async id => { await addToAlbum([...sel], id); toast('Added to the album'); endSelect(); await load(); renderPhotos(); }); };
+$('#brem').onclick = async () => {
+  for (const p of P) if (sel.has(p.id)) { p.albums = (p.albums || []).filter(x => x !== albumF); await put('photos', p); }
+  toast('Removed from the album'); endSelect(); await load(); renderPhotos();
+};
 $('#bdel').onclick = async () => {
   if (!sel.size || !confirm('Delete ' + sel.size + ' item(s) from this phone?')) return;
   for (const id of [...sel]) { await del('photos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
   await load(); endSelect(); renderPhotos();
 };
+
+/* ----- albums ----- */
+const newAlbum = async name => { const a = { id: 'a' + Date.now(), name, date: Date.now() }; await put('albums', a); AL.push(a); return a; };
+async function addToAlbum(ids, albumId) {
+  for (const p of P) if (ids.includes(p.id)) { p.albums = [...new Set([...(p.albums || []), albumId])]; await put('photos', p); }
+}
+function renderAlbums() {
+  $('#v-albums').innerHTML = `<div class="head"><h1>Albums</h1><div class="mut">${pl(AL.length, 'album')}</div></div>
+    <div class="row"><button class="btn main small" id="anew">+ New album</button></div>
+    <div class="agrid">${AL.map(a => { const ph = P.filter(p => (p.albums || []).includes(a.id));
+      return `<button class="acard" data-a="${a.id}"><div class="acov">${ph[0] ? `<img src="${thumbUrl(ph[0])}" alt="">` : '♥'}</div><b>${esc(a.name)}</b><span class="mut">${pl(ph.length, 'item')}</span></button>`; }).join('')}</div>
+    ${AL.length ? '' : '<div class="card mut" style="margin-top:14px">No albums yet. Make one, then add photos with Select.</div>'}`;
+  $('#anew').onclick = () => askText('New album', '', async n => { await newAlbum(n); renderAlbums(); });
+  document.querySelectorAll('.acard').forEach(c => c.onclick = () => { albumF = c.dataset.a; yearF = ''; monthF = ''; go('photos'); });
+}
+function showSheet(html, bind) { $('#sheet').innerHTML = `<div class="sbox">${html}</div>`; $('#sheet').hidden = false; if (bind) bind(); }
+function hideSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') hideSheet(); };
+function askText(title, val, ok) {
+  showSheet(`<h2>${title}</h2><input id="stxt" value="${esc(val)}" maxlength="40" placeholder="Name"><div class="row" style="margin-top:12px"><button class="btn main" id="sok">Save</button><button class="btn" id="sno">Cancel</button></div>`, () => {
+    $('#stxt').focus(); $('#sno').onclick = hideSheet;
+    $('#sok').onclick = () => { const v = $('#stxt').value.trim(); if (!v) return; hideSheet(); ok(v); };
+  });
+}
+function pickAlbum(ok) {
+  showSheet(`<h2>Add to album</h2>${AL.map(a => `<button class="sitem" data-a="${a.id}">${esc(a.name)}</button>`).join('')}<button class="sitem" id="snew">+ New album</button><button class="btn" id="sno">Cancel</button>`, () => {
+    document.querySelectorAll('#sheet [data-a]').forEach(b => b.onclick = () => { hideSheet(); ok(b.dataset.a); });
+    $('#snew').onclick = () => askText('New album', '', async n => { const a = await newAlbum(n); ok(a.id); });
+    $('#sno').onclick = hideSheet;
+  });
+}
 
 /* ---------- adding photos ---------- */
 $('#add').onclick = () => $('#pick').click();
@@ -354,35 +497,38 @@ $('#pick').onchange = async e => {
       /* inside the Android app, a plain copy of the file saves reliably (the picked file is only a link to the gallery) */
       const blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;   /* big videos are kept as they are, to save memory */
       const thumb = await makeThumb(blob).catch(() => null);
-      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, date: f.lastModified || Date.now(), fav: false });
+      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, date: f.lastModified || Date.now(), fav: false, albums: view === 'photos' && albumF ? [albumF] : [] });
       ok++;
     } catch (err) { problem = (err && (err.message || err.name)) || 'unknown error'; }
   }
   try { await load(); } catch (err) { problem = problem || 'could not read the saved photos'; }
   toast(problem ? 'Saved ' + ok + ' of ' + files.length + '. Problem: ' + problem : 'Saved ' + ok + ' item(s)', problem ? 10000 : 2200);
-  go(view === 'photos' || view === 'home' ? view : 'photos');
+  go(view === 'photos' || view === 'home' || view === 'albums' ? view : 'photos');
 };
 
 /* ---------- viewer ---------- */
 let vUrl = null;
-function openViewer(i) {
-  vIndex = (i + P.length) % P.length; const p = P[vIndex]; if (!p) return;
+const vList = () => vMode === 'vis' ? vis() : P;
+function openViewer(i, mode) {
+  vMode = mode || 'all'; const L = vList(); if (!L.length) return;
+  vIndex = (i + L.length) % L.length; const p = L[vIndex];
   if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(p.blob);
   $('#vbox').innerHTML = p.type.startsWith('video/') ? `<video src="${vUrl}" controls playsinline autoplay></video>` : `<img src="${vUrl}" alt="">`;
   $('#vheart').textContent = p.fav ? '♥' : '♡'; $('#viewer').hidden = false;
 }
-const closeViewer = () => { $('#viewer').hidden = true; $('#vbox').innerHTML = ''; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; if (view === 'photos') renderPhotos(); };
+const closeViewer = () => { $('#viewer').hidden = true; $('#vbox').innerHTML = ''; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; if (view === 'photos') renderPhotos(); else if (view === 'home') renderHome(); };
 $('#vclose').onclick = closeViewer;
-$('#vprev').onclick = () => openViewer(vIndex - 1); $('#vnext').onclick = () => openViewer(vIndex + 1);
-$('#vheart').onclick = async () => { const p = P[vIndex]; p.fav = !p.fav; await put('photos', p); $('#vheart').textContent = p.fav ? '♥' : '♡'; };
+$('#vprev').onclick = () => openViewer(vIndex - 1, vMode); $('#vnext').onclick = () => openViewer(vIndex + 1, vMode);
+$('#vheart').onclick = async () => { const p = vList()[vIndex]; p.fav = !p.fav; await put('photos', p); $('#vheart').textContent = p.fav ? '♥' : '♡'; };
+$('#valb').onclick = () => { const p = vList()[vIndex]; pickAlbum(async id => { await addToAlbum([p.id], id); toast('Added to the album'); await load(); }); };
 $('#vdel').onclick = async () => {
-  const p = P[vIndex]; if (!confirm('Delete this from the phone?')) return;
+  const p = vList()[vIndex]; if (!confirm('Delete this from the phone?')) return;
   await del('photos', p.id); urls.delete(p.id); await load();
-  if (!P.length) closeViewer(); else openViewer(Math.min(vIndex, P.length - 1));
+  if (!vList().length) closeViewer(); else openViewer(Math.min(vIndex, vList().length - 1), vMode);
 };
 let tx0 = 0;
 $('#viewer').addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive: true });
-$('#viewer').addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 70) openViewer(vIndex + (d < 0 ? 1 : -1)); }, { passive: true });
+$('#viewer').addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 70) openViewer(vIndex + (d < 0 ? 1 : -1), vMode); }, { passive: true });
 
 /* ---------- notes ---------- */
 function renderNotes() {
@@ -410,8 +556,9 @@ function renderSettings() {
       <label>Partner name</label><input id="s-partner" value="${esc(S.partner || '')}">
       <label>Anniversary (the day you started)</label><input type="date" id="s-anniv" value="${esc(S.anniv || '')}">
       <div class="row" style="margin-top:12px"><button class="btn main" id="s-save">Save</button></div></div>
-    <div class="card"><h2>Look</h2><label style="margin-top:0">Color</label><input type="range" id="s-hue" min="0" max="360" value="${+S.hue || 340}">
-      <label class="row" style="color:var(--ink)"><input type="checkbox" id="s-night" ${S.night === '1' ? 'checked' : ''}> Night mode</label></div>
+    <div class="card"><h2>Look and music</h2><label style="margin-top:0">Color</label><input type="range" id="s-hue" min="0" max="360" value="${+S.hue || 340}">
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="s-night" ${S.night === '1' ? 'checked' : ''}> Night mode</label>
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="s-auto" ${S.autoplay === '1' ? 'checked' : ''}> Play our song when the app opens</label></div>
     <div class="card"><h2>Privacy</h2><div class="row"><button class="btn" id="s-pin">Change PIN</button><button class="btn" id="s-lock">Lock now</button></div>
       <p class="mut" style="margin-top:8px">The app locks by itself after 30 seconds away. If you forget the PIN, the only way in is to erase the app data.</p></div>
     <div class="card"><h2>Backup</h2><p class="mut">Everything is stored only on this phone. Save a backup file now and then, and keep it somewhere safe (or send it to your partner so they can restore it on their phone).</p>
@@ -420,6 +567,7 @@ function renderSettings() {
   $('#s-save').onclick = () => { S.title = $('#s-title').value.trim(); S.me = $('#s-me').value.trim(); S.partner = $('#s-partner').value.trim(); S.anniv = $('#s-anniv').value; toast('Saved'); };
   $('#s-hue').oninput = e => { S.hue = e.target.value; look(); };
   $('#s-night').onchange = e => { S.night = e.target.checked ? '1' : '0'; look(); };
+  $('#s-auto').onchange = e => { S.autoplay = e.target.checked ? '1' : '0'; };
   $('#s-pin').onclick = () => lockScreen('create', true);
   $('#s-lock').onclick = () => lockScreen('unlock', false);
   $('#s-export').onclick = exportBackup; $('#s-import').onclick = () => $('#restore').click();
@@ -442,9 +590,11 @@ async function saveFile(blob, name) {
 }
 async function exportBackup() {
   toast('Preparing backup...', 60000);
-  const ph = await all('photos'), nt = await all('notes'), parts = [], list = [];
+  const ph = await all('photos'), nt = await all('notes'), al = await all('albums'), sg = (await all('meta')).find(m => m.id === 'song'), parts = [], list = [];
   for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
-  const head = new TextEncoder().encode(JSON.stringify({ v: 1, me: S.me, partner: S.partner, anniv: S.anniv, notes: nt, photos: list }));
+  if (sg) parts.push(sg.blob);
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, notes: nt, albums: al, photos: list,
+    song: sg ? { title: sg.title, type: sg.type, size: sg.blob.size, date: sg.date } : null }));
   const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head, ...parts], { type: 'application/octet-stream' });
   const name = 'mochi-backup-' + new Date().toISOString().slice(0, 10) + '.mochi';
   const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Backup saved: ' + name, 4500);
@@ -461,19 +611,20 @@ $('#restore').onchange = async e => {
       const thumb = ts ? f.slice(off, off + ts, 'image/jpeg') : null; off += ts;
       await put('photos', { ...rest, blob, thumb });
     }
+    if (head.song) { const blob = f.slice(off, off + head.song.size, head.song.type); off += head.song.size; await put('meta', { id: 'song', title: head.song.title, type: head.song.type, date: head.song.date, blob }); }
     for (const x of head.notes || []) await put('notes', x);
-    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv;
+    for (const x of head.albums || []) await put('albums', x);
+    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title;
     await load(); toast('Restored ' + head.photos.length + ' photos'); go('home');
   } catch (err) { toast('That file is not a Mochi backup', 4000); }
 };
 
-window.addEventListener('unhandledrejection', e => toast('Error: ' + ((e.reason && (e.reason.message || e.reason.name)) || e.reason), 9000));
-window.addEventListener('error', e => toast('Error: ' + e.message, 9000));
 /* ---------- start ---------- */
 function look() { document.documentElement.style.setProperty('--h', S.hue || 340); document.documentElement.dataset.theme = S.night === '1' ? 'night' : 'soft'; }
 look();
-/* The Android back button asks the page first: close the viewer, leave select mode, or go back to Home. */
+/* The Android back button asks the page first: close the sheet or viewer, leave select mode, or go back to Home. */
 window.mochiBack = () => {
+  if (!$('#sheet').hidden) { hideSheet(); return true; }
   if (!$('#viewer').hidden) { closeViewer(); return true; }
   if (selMode) { endSelect(); renderPhotos(); return true; }
   if (!$('#lock').hidden) return false;
@@ -481,6 +632,8 @@ window.mochiBack = () => {
   return false;
 };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+window.addEventListener('unhandledrejection', e => toast('Error: ' + ((e.reason && (e.reason.message || e.reason.name)) || e.reason), 9000));
+window.addEventListener('error', e => toast('Error: ' + e.message, 9000));
 buildPad();
 lockScreen(S.pinHash ? 'unlock' : 'create', false);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/MochiApp/.test(navigator.userAgent)) navigator.serviceWorker.register('sw.js').catch(() => {});
