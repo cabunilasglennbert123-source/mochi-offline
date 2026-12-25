@@ -335,7 +335,8 @@ function scaled(src, w, h) {
   return new Promise(r => c.toBlob(r, 'image/jpeg', .8));
 }
 function makeThumb(file) {
-  if (file.type.startsWith('image/')) return createImageBitmap(file).then(b => scaled(b, b.width, b.height)).catch(() => null);
+  if (file.type.startsWith('image/'))   /* decode a small copy only, so big photos do not fill the memory */
+    return createImageBitmap(file, { resizeWidth: 420, resizeQuality: 'medium' }).catch(() => createImageBitmap(file)).then(b => scaled(b, b.width, b.height)).catch(() => null);
   return new Promise(res => {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file);
     v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
@@ -351,7 +352,7 @@ $('#pick').onchange = async e => {
     try {
       const type = f.type || (/\.(mp4|mov|webm|3gp|mkv)$/i.test(f.name) ? 'video/mp4' : 'image/jpeg');
       /* inside the Android app, a plain copy of the file saves reliably (the picked file is only a link to the gallery) */
-      const blob = f.size < 150e6 ? new Blob([await f.arrayBuffer()], { type }) : f;
+      const blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;   /* big videos are kept as they are, to save memory */
       const thumb = await makeThumb(blob).catch(() => null);
       await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, date: f.lastModified || Date.now(), fav: false });
       ok++;
@@ -466,6 +467,8 @@ $('#restore').onchange = async e => {
   } catch (err) { toast('That file is not a Mochi backup', 4000); }
 };
 
+window.addEventListener('unhandledrejection', e => toast('Error: ' + ((e.reason && (e.reason.message || e.reason.name)) || e.reason), 9000));
+window.addEventListener('error', e => toast('Error: ' + e.message, 9000));
 /* ---------- start ---------- */
 function look() { document.documentElement.style.setProperty('--h', S.hue || 340); document.documentElement.dataset.theme = S.night === '1' ? 'night' : 'soft'; }
 look();

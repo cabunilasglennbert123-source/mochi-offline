@@ -90,8 +90,24 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (filePicker != null) filePicker.onReceiveValue(null);
                 filePicker = callback;
+                // For photos and videos, open the phone's own file picker (Images / Videos on this phone),
+                // not Google Photos, because files from Google Photos often cannot be read by the app.
+                boolean media = false;
+                for (String t : params.getAcceptTypes()) {
+                    if (t != null && (t.startsWith("image/") || t.startsWith("video/"))) media = true;
+                }
+                Intent intent;
+                if (media) {
+                    intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                } else {
+                    intent = params.createIntent();
+                }
                 try {
-                    startActivityForResult(params.createIntent(), REQ_FILE);
+                    startActivityForResult(intent, REQ_FILE);
                 } catch (ActivityNotFoundException e) {
                     filePicker = null;
                     return false;
