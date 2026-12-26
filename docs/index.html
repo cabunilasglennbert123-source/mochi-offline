@@ -479,10 +479,9 @@ function openLetter(k = 'inbox', n = 0) {
 }
 function showLetter(k, n) {
   const l = letters(k)[n]; if (!l) return;
-  showSheet(`<div class="paper"><div class="lseal">💌</div><p class="ptext">${esc(l.text)}</p><p class="psign">${l.from ? 'Love, ' + esc(l.from) + ' 💗' : '💗'}</p><small>${fmt(l.date)}</small></div><div class="row"><button class="btn btn-primary main" id="lclose">Close</button>${k === 'mine' ? '<button class="btn" id="lfile">Send (save file)</button><button class="btn bad" id="ldel">Delete</button>' : ''}</div>`,
-    () => { $('#lclose').onclick = hideSheet; if (k !== 'mine') return;
-      $('#lfile').onclick = () => exportLetter(l);
-      $('#ldel').onclick = () => { if (!confirm('Delete this letter?')) return; const L = letters('mine'); L.splice(n, 1); S.setItem('letters-mine', JSON.stringify(L)); hideSheet(); renderNotes(); }; });
+  showSheet(`<div class="paper"><div class="lseal">💌</div><p class="ptext">${esc(l.text)}</p><p class="psign">${l.from ? 'Love, ' + esc(l.from) + ' 💗' : '💗'}</p><small>${fmt(l.date)}</small></div><div class="row"><button class="btn btn-primary main" id="lclose">Close</button>${k === 'mine' ? '<button class="btn" id="lfile">Send (save file)</button>' : ''}<button class="btn bad" id="ldel">Delete</button></div>`,
+    () => { $('#lclose').onclick = hideSheet; if (k === 'mine') $('#lfile').onclick = () => exportLetter(l);
+      $('#ldel').onclick = () => { if (!confirm('Delete this letter?')) return; const L = letters(k); L.splice(n, 1); S.setItem('letters-' + k, JSON.stringify(L)); hideSheet(); view === 'home' ? renderHome() : renderNotes(); }; });
 }
 function writeLetter() {
   showSheet(`<div class="paper"><div class="lseal">✍️</div><textarea id="ltxt" placeholder="Dear langga..."></textarea><input id="lfrom" placeholder="Love, (your name)" value="${esc(S.me || '')}"></div><div class="row"><button class="btn btn-primary main" id="lsave">Keep letter</button><button class="btn" id="lno">Cancel</button></div>`, () => {
