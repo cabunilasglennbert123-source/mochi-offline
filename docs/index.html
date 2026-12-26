@@ -184,6 +184,17 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 .disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 40deg,#fff4 60deg,transparent 80deg 220deg,#fff3 240deg,transparent 260deg)}.disc.spin{animation:rot 3s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 #gal{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#gal .row{padding:10px}#glist{overflow:auto;flex:1;padding:0 6px 20px;align-content:start}#gal .tile .c{display:flex}
 #show{position:fixed;inset:0;z-index:95;background:#150b0f;display:flex;align-items:center;justify-content:center}#show img{max-width:100%;max-height:100%}</style>
+<style>/* lock screen: fit in one screen */
+#lock{padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px);align-items:safe center}
+#lock .lcard{margin:auto;gap:4px;padding:2.6vh 18px 2vh}
+#lock .lcard::before{display:none}
+#lock .print.lp{width:min(150px,19vh);margin:0 0 1vh;padding:8px 8px 0}
+#lock .lp .cap{font-size:16px;padding:5px 2px 7px}
+#lock h1{font-size:clamp(24px,4.2vh,32px)}
+#lock #dots{margin:6px 0 0}#lock #lm{min-height:16px}
+#lock #pad{grid-template-columns:repeat(3,min(68px,8.6vh));gap:1.3vh 20px;margin:0}
+#lock #pad button{width:min(68px,8.6vh);height:min(68px,8.6vh)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
