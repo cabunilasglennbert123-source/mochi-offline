@@ -2,7 +2,16 @@ package app.freedev.mochi;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ContentUris;
 import android.content.ContentValues;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.util.Size;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -68,7 +77,9 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
+                Uri u = request.getUrl();
+                if (HOST.equals(u.getHost()) && u.getPath().startsWith("/g/")) return gallery(u);
+                return loader.shouldInterceptRequest(u);
             }
 
             @Override
@@ -120,10 +131,77 @@ public class MainActivity extends Activity {
         else web.loadUrl(START_URL);
     }
 
+    private String[] perms() {
+        return Build.VERSION.SDK_INT >= 33
+                ? new String[]{"android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO"}
+                : new String[]{"android.permission.READ_EXTERNAL_STORAGE"};
+    }
+
+    private WebResourceResponse gallery(Uri u) {
+        try {
+            String key = u.getLastPathSegment();
+            boolean video = key.startsWith("v");
+            long id = Long.parseLong(key.substring(1));
+            Uri item = ContentUris.withAppendedId(video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                    : MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+            if (u.getPath().startsWith("/g/f/"))
+                return new WebResourceResponse(getContentResolver().getType(item), null, getContentResolver().openInputStream(item));
+            Bitmap b = Build.VERSION.SDK_INT >= 29 ? getContentResolver().loadThumbnail(item, new Size(300, 300), null)
+                    : video ? MediaStore.Video.Thumbnails.getThumbnail(getContentResolver(), id, MediaStore.Video.Thumbnails.MINI_KIND, null)
+                    : MediaStore.Images.Thumbnails.getThumbnail(getContentResolver(), id, MediaStore.Images.Thumbnails.MINI_KIND, null);
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 80, o);
+            return new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(o.toByteArray()));
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] p, int[] results) {
+        for (int r : results) {
+            if (r == PackageManager.PERMISSION_GRANTED) {
+                web.evaluateJavascript("window.openGallery()", null);
+                return;
+            }
+        }
+    }
+
     /* Saves the backup file into the phone's Downloads folder, a piece at a time. */
     private class Bridge {
         private OutputStream out;
         private String result = "Could not save the backup";
+
+        @JavascriptInterface
+        public boolean galleryAllowed() {
+            for (String p : perms()) if (checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED) return true;
+            return false;
+        }
+
+        @JavascriptInterface
+        public void askGallery() {
+            requestPermissions(perms(), 2);
+        }
+
+        @JavascriptInterface
+        public String galleryList() {
+            JSONArray list = new JSONArray();
+            String[] cols = {"_id", "media_type", "mime_type", "_display_name", "datetaken", "date_modified"};
+            try (Cursor c = getContentResolver().query(MediaStore.Files.getContentUri("external"), cols,
+                    "media_type IN (1,3)", null, "date_modified DESC")) {
+                while (c != null && c.moveToNext()) {
+                    JSONObject o = new JSONObject();
+                    o.put("k", (c.getInt(1) == 3 ? "v" : "i") + c.getLong(0));
+                    o.put("m", c.getString(2));
+                    o.put("n", c.getString(3));
+                    o.put("d", c.getLong(4) > 0 ? c.getLong(4) : c.getLong(5) * 1000);
+                    list.put(o);
+                }
+            } catch (Exception e) {
+                // show what was read
+            }
+            return list.toString();
+        }
 
         @JavascriptInterface
         public void begin(String name) {
