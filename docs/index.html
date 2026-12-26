@@ -423,7 +423,7 @@ function renderHome() {
   if (imgs.length) startFrame(thisMonth.length ? thisMonth : imgs);
 }
 function openLetter() {
-  showSheet(`<h2>💌 For you</h2><p style="font:400 22px/1.5 var(--hand);white-space:pre-wrap;margin-bottom:14px">${esc(S.letter)}</p><div class="row"><button class="btn btn-primary main" id="lclose">Close</button><button class="btn" id="ledit">Edit</button></div>`, () => { $('#lclose').onclick = hideSheet; $('#ledit').onclick = writeLetter; });
+  showSheet(`<h2>💌 For you</h2><p style="font:400 22px/1.5 var(--hand);white-space:pre-wrap;margin-bottom:14px">${esc(S.letter)}</p><div class="row"><button class="btn btn-primary main" id="lclose">Close</button><button class="btn" id="ledit">Edit</button><button class="btn" id="lfile">Save letter file</button></div>`, () => { $('#lclose').onclick = hideSheet; $('#ledit').onclick = writeLetter; $('#lfile').onclick = exportLetter; });
 }
 function writeLetter() {
   showSheet(`<h2>Your letter</h2><textarea id="ltxt" style="min-height:180px" placeholder="Write something sweet...">${esc(S.letter || '')}</textarea><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="lsave">Save</button><button class="btn" id="lno">Cancel</button></div>`, () => {
@@ -736,6 +736,12 @@ async function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return 'ok';
 }
+async function exportLetter() {
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, letter: S.letter, photos: [], songs: [] }));
+  const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head], { type: 'application/octet-stream' });
+  const name = 'mochi-letter-' + new Date().toISOString().slice(0, 10) + '.mochi';
+  const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Letter saved: ' + name, 4500);
+}
 async function exportBackup() {
   toast('Preparing backup...', 60000);
   const ph = await all('photos'), nt = await all('notes'), al = await all('albums'), sgs = (await all('meta')).filter(m => m.id.startsWith('song')), parts = [], list = [];
@@ -763,7 +769,7 @@ $('#restore').onchange = async e => {
     for (const x of head.notes || []) await put('notes', x);
     for (const x of head.albums || []) await put('albums', x);
     if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title; if (head.letter) S.letter = head.letter;
-    await load(); toast('Restored ' + head.photos.length + ' photos'); go('home');
+    await load(); toast(head.letter && !head.photos.length && !head.me ? 'Your letter is here' : 'Restored ' + head.photos.length + ' photos'); go('home');
   } catch (err) { toast('That file is not a Mochi backup', 4000); }
 };
 
