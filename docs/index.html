@@ -50,7 +50,7 @@ button{border:0;background:none;cursor:pointer}
 [hidden]{display:none!important}
 h1,h2,.big,.brand-name{font-family:var(--display);font-weight:600;letter-spacing:0}
 h1{font-size:34px;line-height:1.1}h2{font-size:21px;margin-bottom:8px}
-.mut{color:var(--muted);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mut{color:var(--muted);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.chk{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line-2);background:var(--surface);font-weight:700;box-shadow:var(--shadow)}
 .btn.main{border-color:transparent;color:var(--rose-ink);background:linear-gradient(90deg,hsl(var(--h) 85% 81%),hsl(var(--h) 80% 68%));box-shadow:0 10px 22px -12px var(--rose),0 2px 0 hsl(0 0% 100% / .35) inset}
 .btn.small{min-height:36px;padding:0 15px;font-size:14px}.btn.bad{color:var(--danger)}
@@ -108,8 +108,9 @@ nav .plus::before{left:3px;transform:rotate(-14deg)}nav .plus::after{right:3px;t
 .tile .c{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.18);color:#fff;font-size:15px;display:none;align-items:center;justify-content:center}
 .sel .tile .c{display:flex}.tile.on .c{background:var(--rose)}.tile.on{outline:3px solid var(--rose);outline-offset:-3px}
 .mon{margin:16px 2px 6px;font:500 19px var(--display)}
-#bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:40;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:24px;background:var(--glass);border:1.5px solid var(--line);box-shadow:var(--pop);max-width:620px;margin:0 auto}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:40;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:24px;background:var(--glass);border:1.5px solid var(--line);box-shadow:var(--pop);max-width:620px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
 #bar b{white-space:nowrap;font-size:14px}#bar .btn{padding:0 11px;white-space:nowrap}
+#bar::-webkit-scrollbar{display:none}#bar>*{flex-shrink:0}
 /* viewer */
 #viewer{position:fixed;inset:0;z-index:60;background:#150b0f;display:flex;align-items:center;justify-content:center}
 #viewer img,#viewer video{max-width:100%;max-height:100%}
@@ -139,6 +140,8 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 .acov{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--photo-bg);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--rose);margin-bottom:8px}.acov img{width:100%;height:100%;object-fit:cover;display:block}
 #sheet{position:fixed;inset:0;z-index:80;background:rgba(40,10,25,.45);display:flex;align-items:flex-end;justify-content:center}
 .sbox{width:min(100%,520px);background:var(--surface);border-radius:26px 26px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:80vh;overflow:auto}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;max-height:44vh;overflow:auto}
+.pick .tile .c{display:flex}
 .sitem{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:700;margin-bottom:8px}
 </style>
 <link rel="stylesheet" href="old.css">
@@ -242,6 +245,9 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
   <div id="bar" hidden>
     <b id="bcount">0 selected</b><span class="sp"></span>
     <button class="btn small" id="ball">All</button>
+    <button class="btn small" id="bdate">Date</button>
+    <button class="btn small" id="bcap">Caption</button>
+    <button class="btn small" id="bpl">Place</button>
     <button class="ib" id="bheart" aria-label="Heart"><svg class="i fill"><use href="#i-heart"/></svg></button>
     <button class="ib" id="balb" aria-label="Add to album"><svg class="i"><use href="#i-folder"/></svg></button>
     <button class="btn small" id="brem" hidden>Remove</button>
@@ -294,6 +300,7 @@ const tx = (store, mode, fn) => DB.then(d => new Promise((ok, no) => {
 }));
 const all = s => tx(s, 'readonly', st => st.getAll());
 const put = (s, v) => tx(s, 'readwrite', st => st.put(v));
+const putAll = (s, list) => tx(s, 'readwrite', st => { for (const v of list) st.put(v); });
 const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
 const clearAll = () => Promise.all(['photos', 'notes', 'albums', 'meta'].map(s => tx(s, 'readwrite', st => st.clear())));
 async function load() {
@@ -519,6 +526,61 @@ function endSelect() { selMode = false; sel.clear(); $('#bar').hidden = true; $(
 function barUpdate() { const n = vis().length; $('#bcount').textContent = sel.size + ' selected'; $('#ball').textContent = n && sel.size === n ? 'None' : 'All'; }
 $('#ball').onclick = () => { const L = vis(); sel.size === L.length ? sel.clear() : L.forEach(p => sel.add(p.id)); renderPhotos(); barUpdate(); };
 $('#bdone').onclick = endSelect;
+/* Save one change to each photo in list, then close select mode. */
+async function updateSelected(list, change, msg) {
+  for (const p of list) change(p);
+  await putAll('photos', list);
+  hideSheet(); endSelect(); await load(); renderPhotos(); toast(msg);
+}
+$('#bdate').onclick = () => {
+  if (!sel.size) return toast('Pick some photos first');
+  const list = P.filter(p => sel.has(p.id)), first = new Date(list[0].date);
+  const ys = new Set(Array.from({ length: 41 }, (_, i) => new Date().getFullYear() - i));
+  list.forEach(p => ys.add(new Date(p.date).getFullYear()));
+  const years = [...ys].sort((a, b) => b - a);
+  showSheet(`<h2>Change date</h2><p class="mut">${pl(sel.size, 'item')} selected. Pick a new month or year. The day stays the same unless you fill it in.</p>
+    <label>Month</label><select id="dm">${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select>
+    <label>Year</label><select id="dy">${years.map(y => `<option>${y}</option>`).join('')}</select>
+    <label>Day (optional)</label><input id="dd" type="number" min="1" max="31" inputmode="numeric" placeholder="Keep the day of each photo">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="dsave">Save</button><button class="btn" id="dno">Cancel</button></div>`, () => {
+    $('#dm').value = first.getMonth(); $('#dy').value = first.getFullYear();
+    $('#dno').onclick = hideSheet;
+    $('#dsave').onclick = async () => {
+      const m = +$('#dm').value, y = +$('#dy').value, day = parseInt($('#dd').value, 10);
+      const last = new Date(y, m + 1, 0).getDate();
+      await updateSelected(list, p => {
+        const dd = Math.max(1, Math.min(day >= 1 ? day : new Date(p.date).getDate(), last));
+        p.date = new Date(y, m, dd, 12).getTime();
+      }, 'Date changed for ' + pl(list.length, 'item'));
+    };
+  });
+};
+$('#bcap').onclick = () => {
+  if (!sel.size) return toast('Pick some photos first');
+  const list = P.filter(p => sel.has(p.id));
+  showSheet(`<h2>Change caption</h2><p class="mut">${pl(sel.size, 'item')} selected. The new caption replaces the old caption of each photo. Leave it empty to remove captions.</p>
+    <label>Caption</label><input id="cstxt" maxlength="120" placeholder="Write a caption">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="csave">Save</button><button class="btn" id="cno">Cancel</button></div>`, () => {
+    $('#cno').onclick = hideSheet;
+    $('#csave').onclick = async () => {
+      const v = $('#cstxt').value.trim();
+      await updateSelected(list, p => { p.caption = v; }, 'Caption changed for ' + pl(list.length, 'item'));
+    };
+  });
+};
+$('#bpl').onclick = () => {
+  if (!sel.size) return toast('Pick some photos first');
+  const list = P.filter(p => sel.has(p.id));
+  showSheet(`<h2>Change place</h2><p class="mut">${pl(sel.size, 'item')} selected. The new place replaces the old place of each photo. Leave it empty to remove places.</p>
+    <label>Place</label><input id="pstxt" maxlength="80" placeholder="Where was this?">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="psave">Save</button><button class="btn" id="pno">Cancel</button></div>`, () => {
+    $('#pno').onclick = hideSheet;
+    $('#psave').onclick = async () => {
+      const v = $('#pstxt').value.trim();
+      await updateSelected(list, p => { p.place = v; }, 'Place changed for ' + pl(list.length, 'item'));
+    };
+  });
+};
 $('#bheart').onclick = async () => { for (const p of P) if (sel.has(p.id)) { p.fav = true; await put('photos', p); } toast('Hearted ♥'); endSelect(); renderPhotos(); };
 $('#balb').onclick = () => { if (!sel.size) return toast('Pick some photos first'); pickAlbum(async id => { await addToAlbum([...sel], id); toast('Added to the album'); endSelect(); await load(); renderPhotos(); }); };
 $('#brem').onclick = async () => {
@@ -583,13 +645,18 @@ function makeThumb(file) {
 $('#pick').onchange = e => { const l = [...e.target.files]; e.target.value = ''; addFiles(l.map(f => async () => f)); };
 function addFiles(files) {
   if (!files.length) return;
-  const y = new Date().getFullYear();
-  showSheet(`<h2>Add ${pl(files.length, 'item')}</h2><label>Month and year</label><div class="row"><select id="um"><option value="">Keep original date</option>${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select><select id="uy">${Array.from({ length: 30 }, (_, i) => `<option>${y - i}</option>`).join('')}</select></div><label>Caption (optional)</label><input id="uc" maxlength="120" placeholder="Write a caption"><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="uok">Save</button><button class="btn" id="uno">Cancel</button></div>`, () => {
+  const todayIso = new Date().toLocaleDateString('en-CA');
+  showSheet(`<h2>Add ${pl(files.length, 'item')}</h2><label>Date</label><input type="date" id="ud" value="${todayIso}"><label class="row chk" style="margin-top:8px"><input type="checkbox" id="ukeep"> Use the original date of each photo</label><label>Place (optional)</label><input id="up" maxlength="80" placeholder="Where was this?"><label>Caption (optional)</label><input id="uc" maxlength="120" placeholder="Write a caption"><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="uok">Save</button><button class="btn" id="uno">Cancel</button></div>`, () => {
     $('#uno').onclick = hideSheet;
-    $('#uok').onclick = () => { const m = $('#um').value, yr = +$('#uy').value, cap = $('#uc').value.trim(); hideSheet(); saveFiles(files, m, yr, cap); };
+    const keep = $('#ukeep'), ud = $('#ud'); keep.onchange = () => { ud.disabled = keep.checked; };
+    $('#uok').onclick = () => {
+      const place = $('#up').value.trim(), cap = $('#uc').value.trim(), dv = ud.value;
+      const when = keep.checked || !dv ? null : new Date(dv + 'T12:00:00').getTime();
+      hideSheet(); saveFiles(files, when, cap, place);
+    };
   });
 }
-async function saveFiles(files, month, year, caption) {
+async function saveFiles(files, when, caption, place) {
   let ok = 0, problem = '';
   for (let i = 0; i < files.length; i++) {
     toast('Saving ' + (i + 1) + ' of ' + files.length + '...', 60000);
@@ -599,7 +666,7 @@ async function saveFiles(files, month, year, caption) {
       /* inside the Android app, a plain copy of the file saves reliably (the picked file is only a link to the gallery) */
       const blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;   /* big videos are kept as they are, to save memory */
       const thumb = await makeThumb(blob).catch(() => null);
-      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, caption, date: month === '' ? f.lastModified || Date.now() : new Date(year, +month, Math.min(28, new Date(f.lastModified || Date.now()).getDate()), 12).getTime(), fav: false, albums: view === 'photos' && albumF ? [albumF] : [] });
+      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, caption, place, date: when || f.lastModified || Date.now(), fav: false, albums: view === 'photos' && albumF ? [albumF] : [] });
       ok++;
     } catch (err) { problem = (err && (err.message || err.name)) || 'unknown error'; }
   }
@@ -718,7 +785,7 @@ function renderSettings() {
   $('#s-auto').onchange = e => { S.autoplay = e.target.checked ? '1' : '0'; };
   $('#s-pin').onclick = () => lockScreen('create', true);
   $('#s-lock').onclick = () => lockScreen('unlock', false);
-  $('#s-export').onclick = exportBackup; $('#s-import').onclick = () => $('#restore').click();
+  $('#s-export').onclick = () => backupSheet(null); $('#s-import').onclick = () => $('#restore').click();
   $('#s-erase').onclick = async () => {
     if (!confirm('Erase all photos, notes and your PIN from this phone? This cannot be undone.')) return;
     await clearAll(); S.clear(); location.reload();
@@ -742,12 +809,48 @@ async function exportLetter() {
   const name = 'mochi-letter-' + new Date().toISOString().slice(0, 10) + '.mochi';
   const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Letter saved: ' + name, 4500);
 }
-async function exportBackup() {
+/* Choose what goes into the backup file. pickPhotos: null = all photos, or a Set of photo ids. */
+function backupSheet(pickPhotos) {
+  const chosen = pickPhotos || null, nPh = chosen ? chosen.size : P.length;
+  showSheet(`<h2>Save backup</h2><p class="mut">Choose what to put in the backup file.</p>
+    <label class="row chk"><input type="checkbox" id="bk-photos" ${nPh ? 'checked' : ''}> <span>Photos and videos <span class="mut">(${nPh} of ${P.length})</span></span></label>
+    <div class="row" style="margin:4px 0 10px"><button class="btn small" id="bk-choose">Choose photos</button>${chosen ? '<button class="btn small" id="bk-allphotos">All photos</button>' : ''}</div>
+    <label class="row chk"><input type="checkbox" id="bk-alb" checked> <span>Albums <span class="mut">(${AL.length})</span></span></label>
+    <label class="row chk"><input type="checkbox" id="bk-notes" checked> <span>Notes <span class="mut">(${N.length})</span></span></label>
+    <label class="row chk"><input type="checkbox" id="bk-songs" checked> <span>Songs <span class="mut">(${songs.length})</span></span></label>
+    <label class="row chk"><input type="checkbox" id="bk-info" checked> <span>Names, anniversary and letter</span></label>
+    <div class="row" style="margin-top:14px"><button class="btn btn-primary main" id="bk-save">Save backup</button><button class="btn" id="bk-cancel">Cancel</button></div>`, () => {
+    $('#bk-cancel').onclick = hideSheet;
+    if ($('#bk-allphotos')) $('#bk-allphotos').onclick = () => backupSheet(null);
+    $('#bk-choose').onclick = () => backupPhotoPicker(new Set(chosen || P.map(p => p.id)));
+    $('#bk-save').onclick = () => {
+      const opts = { photos: $('#bk-photos').checked ? (chosen && new Set(chosen)) : new Set(), albums: $('#bk-alb').checked, notes: $('#bk-notes').checked, songs: $('#bk-songs').checked, info: $('#bk-info').checked };
+      if (opts.photos && !opts.photos.size && !opts.albums && !opts.notes && !opts.songs && !opts.info) return toast('Tick something to save first');
+      hideSheet(); exportBackup(opts);
+    };
+  });
+}
+function backupPhotoPicker(chosen) {
+  const set = new Set(chosen);
+  showSheet(`<h2>Choose photos</h2><p class="mut">Tap photos to include them. <b id="bp-n">${set.size}</b> chosen.</p>
+    <div class="row" style="margin-bottom:6px"><button class="btn small" id="bp-all">All</button><button class="btn small" id="bp-none">None</button></div>
+    <div class="pick">${P.map(p => `<button class="tile${set.has(p.id) ? ' on' : ''}" data-bp="${p.id}"><img src="${thumbUrl(p)}" alt="">${p.type.startsWith('video/') ? '<span class="v">▶</span>' : ''}<span class="c">✓</span></button>`).join('') || '<p class="mut">No photos yet.</p>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="bp-ok">Done</button></div>`, () => {
+    const marks = () => { document.querySelectorAll('#sheet [data-bp]').forEach(t => t.classList.toggle('on', set.has(t.dataset.bp))); $('#bp-n').textContent = set.size; };
+    document.querySelectorAll('#sheet [data-bp]').forEach(t => t.onclick = () => { const id = t.dataset.bp; set.has(id) ? set.delete(id) : set.add(id); marks(); });
+    $('#bp-all').onclick = () => { P.forEach(p => set.add(p.id)); marks(); };
+    $('#bp-none').onclick = () => { set.clear(); marks(); };
+    $('#bp-ok').onclick = () => backupSheet(set);
+  });
+}
+async function exportBackup(opts) {
   toast('Preparing backup...', 60000);
-  const ph = await all('photos'), nt = await all('notes'), al = await all('albums'), sgs = (await all('meta')).filter(m => m.id.startsWith('song')), parts = [], list = [];
-  for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
+  const pk = opts.photos, [allPh, nt, al, meta] = await Promise.all([
+    all('photos'), opts.notes ? all('notes') : [], opts.albums ? all('albums') : [], opts.songs ? all('meta') : []]);
+  const ph = allPh.filter(p => !pk || pk.has(p.id)), sgs = meta.filter(m => m.id.startsWith('song')), parts = [], list = [];  for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
   sgs.forEach(x => parts.push(x.blob));
-  const head = new TextEncoder().encode(JSON.stringify({ v: 2, me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, letter: S.letter, notes: nt, albums: al, photos: list,
+  const inf = opts.info ? { me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, letter: S.letter } : {};
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, ...inf, notes: nt, albums: al, photos: list,
     songs: sgs.map(x => ({ id: x.id, title: x.title, type: x.type, size: x.blob.size, date: x.date })) }));
   const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head, ...parts], { type: 'application/octet-stream' });
   const name = 'mochi-backup-' + new Date().toISOString().slice(0, 10) + '.mochi';
@@ -760,16 +863,20 @@ $('#restore').onchange = async e => {
     const n = new Uint32Array(await f.slice(0, 4).arrayBuffer())[0];
     const head = JSON.parse(new TextDecoder().decode(await f.slice(4, 4 + n).arrayBuffer()));
     let off = 4 + n;
-    for (const m of head.photos) {
+    const phs = head.photos || [], rows = [];
+    for (const m of phs) {
       const { bs, bt, ts, ...rest } = m; const blob = f.slice(off, off + bs, bt); off += bs;
       const thumb = ts ? f.slice(off, off + ts, 'image/jpeg') : null; off += ts;
-      await put('photos', { ...rest, blob, thumb });
+      rows.push({ ...rest, blob, thumb });
     }
-    for (const x of head.songs || (head.song ? [{ id: 'song', ...head.song }] : [])) { const blob = f.slice(off, off + x.size, x.type); off += x.size; await put('meta', { id: x.id, title: x.title, type: x.type, date: x.date, blob }); }
-    for (const x of head.notes || []) await put('notes', x);
-    for (const x of head.albums || []) await put('albums', x);
+    await putAll('photos', rows);
+    const srows = [];
+    for (const x of head.songs || (head.song ? [{ id: 'song', ...head.song }] : [])) { const blob = f.slice(off, off + x.size, x.type); off += x.size; srows.push({ id: x.id, title: x.title, type: x.type, date: x.date, blob }); }
+    await putAll('meta', srows);
+    await putAll('notes', head.notes || []);
+    await putAll('albums', head.albums || []);
     if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title; if (head.letter) S.letter = head.letter;
-    await load(); toast(head.letter && !head.photos.length && !head.me ? 'Your letter is here' : 'Restored ' + head.photos.length + ' photos'); go('home');
+    await load(); toast(head.letter && !phs.length && !head.me ? 'Your letter is here' : 'Restored ' + pl(phs.length, 'photo')); go('home');
   } catch (err) { toast('That file is not a Mochi backup', 4000); }
 };
 
