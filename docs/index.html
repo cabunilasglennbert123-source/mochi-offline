@@ -171,6 +171,17 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 #v-notes .btn.main,#v-settings .btn.main{width:100%}
 #vtop{justify-content:flex-end;background:linear-gradient(#000a,transparent)}#vtop button{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}#vclose{margin-right:auto}#vtop .sp{display:none}
 .sbox{box-shadow:0 -12px 40px -12px #0006}.sbox .row select{flex:1;max-width:none;min-height:44px}.sbox .row .btn{flex:1}
+/* old web Home */
+#v-home .hero,#v-home .hero-copy{text-align:left}#v-home .hero-print{display:flex;flex-direction:column;align-items:center}
+#v-home .hs-kicker{margin:10px 0 0;padding:6px 18px;border-radius:999px;background:linear-gradient(135deg,#ff5c93,#ff8fb4);color:#fff;font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase}
+#v-home .frame{width:100%;margin:0;display:flex;justify-content:center}#v-home .hero-print .pf-wrap{width:min(76%,300px)}#v-home .hero-print .pf-wrap .print{width:100%}
+#v-home .print-note{margin:18px 0 22px;text-align:center}#v-home .greet{justify-content:flex-start}
+#v-home .hero-title{font-size:clamp(30px,8.4vw,44px)}.hero-name{color:hsl(338 78% 60%)}.hero-name::after{content:"\2665";font-size:.45em;vertical-align:top}
+.pill{display:inline-block;padding:3px 13px;margin-right:6px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+#v-home .music{margin:14px 0 22px;text-align:left}
+.env{display:flex;gap:12px;align-items:center}
+#v-home .music{gap:10px}.disc{width:58px;height:58px;flex:none;border-radius:50%;background:radial-gradient(circle,#fff 0 4%,#ff7fa5 5% 22%,#2b1720 23% 34%,#4a2b38 35% 37%,#2b1720 38%);position:relative}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 40deg,#fff4 60deg,transparent 80deg 220deg,#fff3 240deg,transparent 260deg)}.disc.spin{animation:rot 3s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 #gal{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#gal .row{padding:10px}#glist{overflow:auto;flex:1;padding:0 6px 20px;align-content:start}#gal .tile .c{display:flex}
 #show{position:fixed;inset:0;z-index:95;background:#150b0f;display:flex;align-items:center;justify-content:center}#show img{max-width:100%;max-height:100%}</style>
 </head>
@@ -243,18 +254,19 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 </div>
 <div id="sheet" hidden></div><div id="gal" hidden></div><div id="show" hidden><img alt=""></div>
 <div id="toast" hidden></div>
-<audio id="aud" loop></audio>
+<audio id="aud"></audio>
 <input type="file" id="pick" accept="image/*,video/*" multiple hidden>
-<input type="file" id="songpick" accept="audio/*" hidden>
+<input type="file" id="songpick" accept="audio/*" multiple hidden>
 <input type="file" id="restore" accept=".mochi,application/octet-stream" hidden>
 
+<script src="decor.js"></script>
 <script>
 /* ===== Mochi offline: all data lives in this phone (IndexedDB). The PIN keeps it private. ===== */
 const $ = s => document.querySelector(s), S = localStorage;
 const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-let P = [], N = [], AL = [], song = null, songStamp = 0;
+let P = [], N = [], AL = [], songs = [], song = null, songStamp = 0;
 let view = 'home', selMode = false, sel = new Set(), vIndex = -1, vMode = 'all', frameTimer = null;
 let waiting = 0, q = '', favF = false, placeF = '', albumF = '', yearF = '', monthF = '';
 const aud = $('#aud');
@@ -277,9 +289,10 @@ async function load() {
   const every = (await all('photos')).sort((a, b) => b.date - a.date); P = every.filter(p => !(p.unlock > Date.now())); waiting = every.length - P.length;
   N = (await all('notes')).sort((a, b) => b.date - a.date);
   AL = (await all('albums')).sort((a, b) => a.date - b.date);
-  song = (await all('meta')).find(m => m.id === 'song') || null;
+  songs = (await all('meta')).filter(m => m.id.startsWith('song')).sort((a, b) => a.date - b.date);
+  song = songs.find(x => x.id === S.songId) || songs[0] || null;
   if (!song) { aud.removeAttribute('src'); songStamp = 0; }
-  else if (songStamp !== song.date) { aud.src = URL.createObjectURL(song.blob); songStamp = song.date; }
+  else if (songStamp !== song.id) { aud.src = URL.createObjectURL(song.blob); songStamp = song.id; }
 }
 const urls = new Map();
 const thumbUrl = p => { if (!urls.has(p.id)) urls.set(p.id, URL.createObjectURL(p.thumb || p.blob)); return urls.get(p.id); };
@@ -370,15 +383,15 @@ function renderHome() {
   const thisMonth = imgs.filter(p => { const d = new Date(p.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
   $('#brand').textContent = S.title || 'Our story';
   let html = `<section class="hero"><div class="hero-print">` + (imgs.length
-    ? `<p class="hs-kicker">Photo of the Month</p><div class="frame" id="frame"><div class="print"><div class="print-photo"><img id="fimg" class="hs-img on" alt=""></div><span class="print-cap" id="fcap"></span></div></div>`
+    ? `<p class="hs-kicker">Photo of the Month</p><div class="frame" id="frame"><div class="print"><div class="print-photo"><img id="fimg" class="hs-img on" alt=""></div><span class="print-cap" id="fcap"></span></div></div><p class="print-note" id="fnote"></p>`
     : `<div class="print print-empty" onclick="openGallery()"><span class="print-photo"></span><span class="print-cap">Add our first photo</span></div>`)
     + `</div><div class="hero-copy"><p class="greet">${hi}, ${esc(me)} 💗</p>` + (t
-    ? `<h1 class="display hero-title"><span class="count">${t.days}</span> days of you and ${esc(her)}</h1><p class="muted hero-sub">${pl(t.m, 'month')}, ${pl(t.d, 'day')} since ${t.since}</p>
+    ? `<h1 class="display hero-title"><span class="count">${t.days}</span> days of you and <span class="hero-name">${esc(her)}</span></h1><p class="muted hero-sub"><span class="pill">${pl(t.m, 'month')}</span><span class="pill">${pl(t.d, 'day')}</span> since ${t.since}</p>
       <div class="chips"><div class="chip"><span><strong>Anniversary in ${pl(t.ann, 'day')}</strong><small>${t.since.replace(/, \d+$/, '')}</small></span></div><div class="chip"><span><strong>Day ${t.mile} in ${pl(t.mileIn, 'day')}</strong><small>Next milestone</small></span></div></div>`
     : `<h1 class="display hero-title">${esc(S.title || 'Our story')}</h1><p class="muted hero-sub">Count your days together.</p><button class="btn small" onclick="go('settings')">Set our anniversary</button>`) + `</div></section>`;
-  html += `<div class="card music">${song
-    ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><div class="mt"><b>${esc(song.title)}</b><span class="mut">Our song</span></div><button class="btn small" id="mchange">Change</button>`
-    : `<span class="play"><svg class="i"><use href="#i-music"/></svg></span><div class="mt"><b>Our song</b><span class="mut">No song yet</span></div><button class="btn small main" id="mchange">Choose song</button>`}</div>`;
+  html += `<div class="card music"><span class="disc" id="disc"></span><div class="mt"><b>${esc(song ? song.title : 'Our song')}</b><span class="mut">${song ? pl(songs.length, 'song') : 'No song yet'}</span></div>${song
+    ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><button class="ib" id="mnext" aria-label="Next song"><svg class="i"><use href="#i-right"/></svg></button><button class="ib" id="mchange" aria-label="Songs"><svg class="i"><use href="#i-music"/></svg></button>`
+    : `<button class="btn small btn-primary main" id="mchange">Choose song</button>`}</div>`;
   const strip = L => `<div class="strip">${L.map(p => `<button class="strip-item" onclick="openViewer(${P.indexOf(p)})"><img src="${thumbUrl(p)}" alt=""></button>`).join('')}</div>`;
   if (waiting) html += `<div class="card">🎁 ${pl(waiting, 'surprise')} waiting to open</div>`;
   const ln = N.find(n => !(n.openOn > Date.now()));
@@ -390,32 +403,60 @@ function renderHome() {
     <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
   html += `<section class="block"><div class="block-head"><h2>Latest</h2><button class="btn small" onclick="go('photos')">All photos</button></div>${strip(P.slice(0, 12))}</section>
     <div class="stats">${[[P.length, 'photos'], [AL.length, 'albums'], [P.filter(p => p.fav).length, 'hearts'], [N.length, 'notes']].map(x => `<a><strong>${x[0]}</strong><span>${x[1]}</span></a>`).join('')}</div>`;
-  $('#v-home').innerHTML = html;
-  $('#mchange').onclick = () => $('#songpick').click();
+  $('#v-home').innerHTML = `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(her)}</b><div class="mut">${S.letter ? 'A letter is waiting' : 'Write her a letter'}</div></div><button class="btn small btn-primary main" id="eopen">${S.letter ? 'Open me' : 'Write'}</button></div>` + html;
+  $('#eopen').onclick = () => S.letter ? openLetter() : writeLetter();
+  $('#v-home .hero-print').after($('#v-home .music'));
+  $('#mchange').onclick = () => songs.length ? songList() : $('#songpick').click();
+  if (songs.length) $('#mnext').onclick = () => playSong(songs.indexOf(song) + 1);
   if (song) { $('#mplay').onclick = () => { aud.paused ? aud.play().catch(() => toast('Could not play this song')) : aud.pause(); }; playIcon(); }
   if (imgs.length) startFrame(thisMonth.length ? thisMonth : imgs);
 }
-function playIcon() { const u = document.querySelector('#mplay use'); if (u) u.setAttribute('href', aud.paused ? '#i-play' : '#i-pause'); }
+function openLetter() {
+  showSheet(`<h2>💌 For you</h2><p style="font:400 22px/1.5 var(--hand);white-space:pre-wrap;margin-bottom:14px">${esc(S.letter)}</p><div class="row"><button class="btn btn-primary main" id="lclose">Close</button><button class="btn" id="ledit">Edit</button></div>`, () => { $('#lclose').onclick = hideSheet; $('#ledit').onclick = writeLetter; });
+}
+function writeLetter() {
+  showSheet(`<h2>Your letter</h2><textarea id="ltxt" style="min-height:180px" placeholder="Write something sweet...">${esc(S.letter || '')}</textarea><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="lsave">Save</button><button class="btn" id="lno">Cancel</button></div>`, () => {
+    $('#lno').onclick = hideSheet; $('#lsave').onclick = () => { S.letter = $('#ltxt').value.trim(); hideSheet(); renderHome(); };
+  });
+}
+function playIcon() { const u = document.querySelector('#mplay use'); if (u) u.setAttribute('href', aud.paused ? '#i-play' : '#i-pause'); $('#disc')?.classList.toggle('spin', !aud.paused); }
 aud.addEventListener('play', playIcon); aud.addEventListener('pause', playIcon);
 function startFrame(imgs) {
   const f = $('#frame'); let i = Math.floor(Math.random() * imgs.length);
-  for (let k = 0; k < 9; k++) {                       /* the little hearts around the frame: the only thing that moves */
-    const h = document.createElement('span'); h.className = 'h'; h.textContent = '♥';
-    h.style.cssText = `left:${k % 2 ? 92 + Math.random() * 10 : -8 - Math.random() * 8}%;top:${(k * 11 + 4) % 92}%;font-size:${14 + Math.random() * 16}px;animation-delay:${(Math.random() * 3).toFixed(1)}s;opacity:${.6 + Math.random() * .4}`;
-    f.appendChild(h);
-  }
-  const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fcap').textContent = p.caption || '♥ ' + new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + ' ♥'; i++; };
+  decorHome();
+  const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fnote').textContent = (p.caption ? p.caption + ' · ' : '') + fmt(p.date); $('#fcap').textContent = new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); i++; };
   show(); if (imgs.length > 1) frameTimer = setInterval(show, 6000);
 }
 $('#songpick').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try {
-    toast('Saving song...', 30000);
-    const type = f.type || 'audio/mpeg', blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;
-    await put('meta', { id: 'song', title: f.name.replace(/\.[^.]+$/, ''), type, blob, date: Date.now() });
-    await load(); toast('Song saved'); go('home'); aud.play().catch(() => {});
-  } catch (err) { toast('Could not save the song: ' + (err.message || err.name), 8000); }
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  let ok = 0;
+  for (const [i, f] of files.entries()) {
+    try {
+      toast('Saving song ' + (i + 1) + ' of ' + files.length + '...', 30000);
+      const type = f.type || 'audio/mpeg', blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;
+      await put('meta', { id: 'song-' + Date.now() + '-' + i, title: f.name.replace(/\.[^.]+$/, ''), type, blob, date: Date.now() + i }); ok++;
+    } catch (err) { }
+  }
+  await load(); toast('Saved ' + pl(ok, 'song')); hideSheet(); go('home');
 };
+async function playSong(i) {
+  if (!songs.length) return;
+  S.songId = songs[(i + songs.length) % songs.length].id; songStamp = 0; await load();
+  if (view === 'home') renderHome();
+  aud.play().catch(() => toast('Could not play this song'));
+}
+aud.addEventListener('ended', () => playSong(songs.indexOf(song) + 1));
+function songList() {
+  showSheet(`<h2>Our songs</h2>${songs.map((x, i) => `<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button class="sitem" style="margin:0;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" data-play="${i}">${x === song ? '♪ ' : ''}${esc(x.title)}</button><button class="ib bad" data-rm="${i}" aria-label="Remove song">✕</button></div>`).join('')}<button class="btn btn-primary main" id="sadd">+ Add songs</button>`, () => {
+    $('#sadd').onclick = () => $('#songpick').click();
+    document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { hideSheet(); playSong(+b.dataset.play); });
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+      const x = songs[+b.dataset.rm]; if (!confirm('Remove "' + x.title + '"?')) return;
+      if (x === song) aud.pause();
+      await del('meta', x.id); songStamp = 0; await load(); renderHome(); songs.length ? songList() : hideSheet();
+    });
+  });
+}
 
 /* ----- photos ----- */
 function vis() {
@@ -686,11 +727,11 @@ async function saveFile(blob, name) {
 }
 async function exportBackup() {
   toast('Preparing backup...', 60000);
-  const ph = await all('photos'), nt = await all('notes'), al = await all('albums'), sg = (await all('meta')).find(m => m.id === 'song'), parts = [], list = [];
+  const ph = await all('photos'), nt = await all('notes'), al = await all('albums'), sgs = (await all('meta')).filter(m => m.id.startsWith('song')), parts = [], list = [];
   for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
-  if (sg) parts.push(sg.blob);
-  const head = new TextEncoder().encode(JSON.stringify({ v: 2, me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, notes: nt, albums: al, photos: list,
-    song: sg ? { title: sg.title, type: sg.type, size: sg.blob.size, date: sg.date } : null }));
+  sgs.forEach(x => parts.push(x.blob));
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, letter: S.letter, notes: nt, albums: al, photos: list,
+    songs: sgs.map(x => ({ id: x.id, title: x.title, type: x.type, size: x.blob.size, date: x.date })) }));
   const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head, ...parts], { type: 'application/octet-stream' });
   const name = 'mochi-backup-' + new Date().toISOString().slice(0, 10) + '.mochi';
   const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Backup saved: ' + name, 4500);
@@ -707,10 +748,10 @@ $('#restore').onchange = async e => {
       const thumb = ts ? f.slice(off, off + ts, 'image/jpeg') : null; off += ts;
       await put('photos', { ...rest, blob, thumb });
     }
-    if (head.song) { const blob = f.slice(off, off + head.song.size, head.song.type); off += head.song.size; await put('meta', { id: 'song', title: head.song.title, type: head.song.type, date: head.song.date, blob }); }
+    for (const x of head.songs || (head.song ? [{ id: 'song', ...head.song }] : [])) { const blob = f.slice(off, off + x.size, x.type); off += x.size; await put('meta', { id: x.id, title: x.title, type: x.type, date: x.date, blob }); }
     for (const x of head.notes || []) await put('notes', x);
     for (const x of head.albums || []) await put('albums', x);
-    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title;
+    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title; if (head.letter) S.letter = head.letter;
     await load(); toast('Restored ' + head.photos.length + ' photos'); go('home');
   } catch (err) { toast('That file is not a Mochi backup', 4000); }
 };
