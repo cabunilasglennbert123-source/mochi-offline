@@ -158,9 +158,6 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 @keyframes rise{to{transform:translateY(-90vh);opacity:0}}@keyframes bob{50%{transform:translateY(-8px)}}
 .love{text-align:center;background:var(--surface);border:1.5px solid var(--line);border-radius:28px;padding:18px 12px;margin:12px 0;box-shadow:var(--shadow);color:var(--ink)}
 .love i{font-style:normal;font-size:28px}.love .count{display:block;font-size:76px;line-height:1.1;font-weight:800}.love b{display:block;font-size:20px}.love small{display:block;margin-top:6px;color:var(--muted)}
-.memo>b{display:inline-block;background:#ff5c8a;color:#fff;border-radius:99px;padding:4px 14px;margin-bottom:6px}
-.memo .strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;margin:12px 0 0;padding:0}
-.memo .strip img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#fff;padding:6px 6px 18px;border-radius:8px;box-shadow:0 8px 18px -8px #0007;transform:rotate(-3deg)}.memo .strip img:nth-child(even){transform:rotate(3deg)}.memo .strip img:only-child{grid-column:1/-1}
 .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}
 .counts div{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 6px;box-shadow:var(--shadow)}
 .counts strong{display:block;font-size:28px;line-height:1.2;color:var(--ink)}.counts small{display:block;color:var(--muted);font-size:12px}
@@ -229,12 +226,17 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 #v-home .latest-head{align-items:flex-start;margin-bottom:12px}
 #v-home .latest-head h2{font-size:24px;line-height:1.1}
 .latest-sub{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
-.latest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:440px}
-.polaroid{display:flex;flex-direction:column;min-width:0;padding:6px 6px 7px;border-radius:20px;border:1.5px solid var(--line);background:var(--print);color:var(--ink);box-shadow:var(--shadow);text-align:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .22s}
+/* swipe rows: Latest and Memories slide left and right */
+.swipe-row{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
+.swipe-row::-webkit-scrollbar{display:none}
+.swipe-row>*{scroll-snap-align:start}
+.latest-grid{gap:10px}
+.latest-grid .polaroid{flex:0 0 clamp(112px,30%,150px)}
+.polaroid{position:relative;display:flex;flex-direction:column;min-width:0;padding:6px 6px 7px;border-radius:20px;border:1.5px solid var(--line);background:var(--print);color:var(--ink);box-shadow:var(--shadow);text-align:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .22s}
 .polaroid:active{transform:scale(.97)}
 .polaroid .pf-photo{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--photo-bg)}
 .polaroid .pf-photo img{display:block;width:100%;height:100%;object-fit:cover}
-.polaroid .pf-heart{position:absolute;top:6px;right:6px;width:23px;height:23px;border-radius:50%;background:hsl(var(--h) 85% 97% / .92);color:hsl(342 84% 62%);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;box-shadow:0 3px 8px hsl(var(--h) 50% 30% / .22)}
+.polaroid .pf-fav{position:absolute;top:6px;right:6px;width:23px;height:23px;border-radius:50%;background:hsl(var(--h) 85% 97% / .92);color:hsl(342 84% 62%);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;box-shadow:0 3px 8px hsl(var(--h) 50% 30% / .22)}
 .polaroid .pf-vid{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:hsl(0 0% 8% / .55);color:#fff;font-size:10px;font-weight:800;line-height:1.3}
 .polaroid .pf-date{display:block;margin-top:6px;font-size:11.5px;line-height:1.15;font-weight:800;letter-spacing:.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .polaroid .pf-date.today{color:var(--rose-2)}
@@ -257,6 +259,15 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 #v-home .stats .stat.notes .si{background:hsl(268 70% 91%)}
 #v-home .stats .stat strong{display:block;font:600 25px/1 var(--display);color:var(--ink)}
 #v-home .stats .stat .sl{display:block;margin-top:4px;font-size:11.5px;line-height:1.1;font-weight:700;color:var(--muted)}
+/* memories: one swipe row of small photos */
+.memo{padding:14px 14px 8px}
+.memo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.memo-head b{display:inline-block;background:#ff5c8a;color:#fff;border-radius:99px;padding:4px 14px;font-size:15px}
+.memo-head span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.mem-strip{padding:10px 2px 12px;margin:2px -2px -4px}
+.mem-photo{flex:0 0 clamp(96px,27%,124px);aspect-ratio:3/4;padding:5px 5px 14px;border:0;border-radius:11px;background:var(--print);box-shadow:0 8px 18px -10px hsl(340 45% 25% / .5);overflow:hidden;text-align:center;transition:transform .2s}
+.mem-photo:active{transform:scale(.96)}
+.mem-photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px;background:var(--photo-bg)}
 /* albums: compact list rows */
 #v-albums .albums-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;padding-right:56px;margin-bottom:12px}
 #v-albums .albums-head::after{width:52px;height:58px;right:0;bottom:-2px}
@@ -277,7 +288,7 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 .arow-more{display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:-.02em}
 .arow-go{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted)}
 .arow-go .i{width:16px;height:16px}
-html[data-theme="night"] .polaroid .pf-heart{background:hsl(var(--h) 25% 18% / .9)}
+html[data-theme="night"] .polaroid .pf-fav{background:hsl(var(--h) 25% 18% / .9)}
 @media (max-width:360px){
   #v-albums .albums-head{padding-right:48px}
   #v-albums .albums-head::after{width:44px;height:50px}
@@ -515,17 +526,16 @@ function renderHome() {
   html += `<div class="card music"><span class="disc" id="disc"></span><div class="mt"><b>${esc(song ? song.title : 'Our song')}</b><span class="mut">${song ? pl(songs.length, 'song') : 'No song yet'}</span></div>${song
     ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><button class="ib" id="mnext" aria-label="Next song"><svg class="i"><use href="#i-right"/></svg></button><button class="ib" id="mchange" aria-label="Songs"><svg class="i"><use href="#i-music"/></svg></button>`
     : `<button class="btn small btn-primary main" id="mchange">Choose song</button>`}</div>`;
-  const strip = L => `<div class="strip">${L.map(p => `<button class="strip-item" onclick="openViewer(${P.indexOf(p)})"><img src="${thumbUrl(p)}" alt=""></button>`).join('')}</div>`;
+  const strip = L => `<div class="swipe-row mem-strip">${L.map(p => `<button class="mem-photo" onclick="openViewer(${P.indexOf(p)})"><img src="${thumbUrl(p)}" alt=""></button>`).join('')}</div>`;
   if (waiting) html += `<div class="card">🎁 ${pl(waiting, 'surprise')} waiting to open</div>`;
   const ln = N.find(n => !(n.openOn > Date.now()));
   if (ln) html += `<div class="card" onclick="go('notes')">💌 ${esc(ln.text.slice(0, 140))}</div>`;
   const otd = P.filter(p => { const d = new Date(p.date); return d.getMonth() === now.getMonth() && d.getDate() === now.getDate() && d.getFullYear() < now.getFullYear(); });
   if (otd.length) html += `<section class="block"><h2>On this day</h2>${strip(otd.slice(0, 12))}</section>`;
   const mem = memories();
-  if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card memo"><b>${pl(g.ago, 'year')} ago</b><div class="mut">${MONTHS[now.getMonth()]} ${g.yr}</div>
-    <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
-  const latest = P.slice(0, 3);
-  const latestGrid = `<div class="latest-grid">${latest.map(p => { const tag = dayTag(p.date); return `<button class="polaroid" onclick="openViewer(${P.indexOf(p)})"><span class="pf-photo"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="pf-heart" aria-hidden="true">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="pf-vid">▶ video</span>' : ''}</span><span class="pf-date${tag === 'Today' ? ' today' : ''}">${tag}</span></button>`; }).join('')}</div>`;
+  if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card memo"><div class="memo-head"><b>${pl(g.ago, 'year')} ago</b><span>${MONTHS[now.getMonth()]} ${g.yr} · ${pl(g.items.length, 'photo')}</span></div>${strip(g.items.slice(0, 24))}</div>`).join('');
+  const latest = P.slice(0, 15);
+  const latestGrid = `<div class="swipe-row latest-grid">${latest.map(p => { const tag = dayTag(p.date); return `<button class="polaroid" onclick="openViewer(${P.indexOf(p)})"><span class="pf-photo"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="pf-fav" aria-hidden="true">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="pf-vid">▶ video</span>' : ''}</span><span class="pf-date${tag === 'Today' ? ' today' : ''}">${tag}</span></button>`; }).join('')}</div>`;
   const statDefs = [
     { n: P.length, l: 'photos', c: 'photos', i: 'i-photos' },
     { n: AL.length, l: 'albums', c: 'albums', i: 'i-folder' },
