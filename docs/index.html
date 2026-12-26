@@ -223,6 +223,73 @@ header.top{padding-left:16px;padding-right:12px;gap:8px}
 #lock #pad{grid-template-columns:repeat(3,min(68px,8.6vh));gap:1.3vh 20px;margin:0}
 #lock #pad button{width:min(68px,8.6vh);height:min(68px,8.6vh)}
 </style>
+<style>
+/* compact Home + Albums refresh */
+#v-home .latest-block{margin-bottom:18px}
+#v-home .latest-head{align-items:flex-start;margin-bottom:12px}
+#v-home .latest-head h2{font-size:24px;line-height:1.1}
+.latest-sub{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.latest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:440px}
+.polaroid{display:flex;flex-direction:column;min-width:0;padding:6px 6px 7px;border-radius:20px;border:1.5px solid var(--line);background:var(--print);color:var(--ink);box-shadow:var(--shadow);text-align:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .22s}
+.polaroid:active{transform:scale(.97)}
+.polaroid .pf-photo{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--photo-bg)}
+.polaroid .pf-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.polaroid .pf-heart{position:absolute;top:6px;right:6px;width:23px;height:23px;border-radius:50%;background:hsl(var(--h) 85% 97% / .92);color:hsl(342 84% 62%);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;box-shadow:0 3px 8px hsl(var(--h) 50% 30% / .22)}
+.polaroid .pf-vid{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:hsl(0 0% 8% / .55);color:#fff;font-size:10px;font-weight:800;line-height:1.3}
+.polaroid .pf-date{display:block;margin-top:6px;font-size:11.5px;line-height:1.15;font-weight:800;letter-spacing:.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.polaroid .pf-date.today{color:var(--rose-2)}
+.world-head{display:flex;align-items:center;justify-content:space-between;height:42px;margin:0 2px 2px}
+.world-head .wl{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.world-head .world-cat{width:40px;height:44px;background:var(--cat-sit) center bottom/contain no-repeat;margin-bottom:-6px;pointer-events:none}
+#v-home .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:none;border:0;border-radius:0;overflow:visible}
+#v-home .stats .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;padding:10px 4px 9px;border-radius:20px;border:1.5px solid var(--surface);background:var(--surface);box-shadow:var(--shadow);text-align:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .22s}
+#v-home .stats .stat:hover{transform:translateY(-3px);box-shadow:var(--pop)}
+#v-home .stats .stat.photos{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 76%,#ffb3a8))}
+#v-home .stats .stat.albums{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 76%,#ffc58e))}
+#v-home .stats .stat.hearts{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 76%,#ff9fba))}
+#v-home .stats .stat.notes{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 76%,#c3a9ee))}
+#v-home .stats .stat .si{width:28px;height:28px;margin-bottom:4px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--rose-2)}
+#v-home .stats .stat .si .i{width:16px;height:16px;stroke-width:2}
+#v-home .stats .stat .si .i.fill{fill:currentColor}
+#v-home .stats .stat.photos .si{background:hsl(8 100% 88%)}
+#v-home .stats .stat.albums .si{background:hsl(30 100% 86%)}
+#v-home .stats .stat.hearts .si{background:hsl(345 100% 89%)}
+#v-home .stats .stat.notes .si{background:hsl(268 70% 91%)}
+#v-home .stats .stat strong{display:block;font:600 25px/1 var(--display);color:var(--ink)}
+#v-home .stats .stat .sl{display:block;margin-top:4px;font-size:11.5px;line-height:1.1;font-weight:700;color:var(--muted)}
+/* albums: compact list rows */
+#v-albums .albums-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;padding-right:56px;margin-bottom:12px}
+#v-albums .albums-head::after{width:52px;height:58px;right:0;bottom:-2px}
+#v-albums .albums-head h1{font-size:34px}
+#v-albums #anew{width:auto;min-height:40px;margin:0;padding:0 15px;font-size:13.5px;white-space:nowrap;flex:none}
+.album-list{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:22px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;box-shadow:var(--shadow);transition:transform .22s cubic-bezier(.2,.9,.3,1.3),box-shadow .22s,border-color .2s}
+.arow:hover{transform:translateY(-3px);box-shadow:var(--pop);border-color:var(--line-2)}
+.arow:active{transform:scale(.985)}
+.arow-cover{flex:none;width:92px;height:92px;border-radius:16px;overflow:hidden;background:var(--photo-bg);display:flex;align-items:center;justify-content:center;color:var(--rose);font-size:30px}
+.arow-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.arow-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.arow-name{display:block;max-width:100%;font:500 21px/1.15 var(--display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow-count{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--muted)}
+.arow-previews{display:flex;align-items:center;gap:5px;margin-top:8px}
+.arow-previews img,.arow-more{width:27px;height:27px;flex:none;border-radius:8px;border:1.5px solid var(--surface);box-shadow:0 2px 5px hsl(var(--h) 40% 30% / .18)}
+.arow-previews img{display:block;object-fit:cover}
+.arow-more{display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:-.02em}
+.arow-go{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted)}
+.arow-go .i{width:16px;height:16px}
+html[data-theme="night"] .polaroid .pf-heart{background:hsl(var(--h) 25% 18% / .9)}
+@media (max-width:360px){
+  #v-albums .albums-head{padding-right:48px}
+  #v-albums .albums-head::after{width:44px;height:50px}
+  #v-albums .albums-head h1{font-size:30px}
+  #v-albums #anew{padding:0 12px;font-size:12.5px}
+  .arow-cover{width:80px;height:80px}
+  .arow{gap:10px;padding:9px}
+  #v-home .stats .stat{min-height:90px}
+  #v-home .stats .stat strong{font-size:22px}
+  #v-home .stats .stat .sl{font-size:10.5px}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -427,6 +494,11 @@ function memories() {
   P.forEach(p => { const d = new Date(p.date); if (d.getMonth() === now.getMonth() && d.getFullYear() < now.getFullYear()) (by[d.getFullYear()] = by[d.getFullYear()] || []).push(p); });
   return Object.keys(by).sort((a, b) => b - a).map(y => ({ yr: +y, ago: now.getFullYear() - y, items: by[y] }));
 }
+function dayTag(ms) {
+  const d = new Date(ms), n = new Date();
+  if (d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate()) return 'Today';
+  return d.toLocaleDateString(undefined, d.getFullYear() === n.getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+}
 function renderHome() {
   const me = S.me || 'you', her = S.partner || 'your love', t = together(), h = new Date().getHours(), now = new Date();
   const hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -452,8 +524,17 @@ function renderHome() {
   const mem = memories();
   if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card memo"><b>${pl(g.ago, 'year')} ago</b><div class="mut">${MONTHS[now.getMonth()]} ${g.yr}</div>
     <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
-  html += `<section class="block"><div class="block-head"><h2>Latest</h2><button class="btn small" onclick="go('photos')">All photos</button></div>${strip(P.slice(0, 12))}</section>
-    <div class="stats">${[[P.length, 'photos'], [AL.length, 'albums'], [P.filter(p => p.fav).length, 'hearts'], [N.length, 'notes']].map(x => `<a><strong>${x[0]}</strong><span>${x[1]}</span></a>`).join('')}</div>`;
+  const latest = P.slice(0, 3);
+  const latestGrid = `<div class="latest-grid">${latest.map(p => { const tag = dayTag(p.date); return `<button class="polaroid" onclick="openViewer(${P.indexOf(p)})"><span class="pf-photo"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="pf-heart" aria-hidden="true">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="pf-vid">▶ video</span>' : ''}</span><span class="pf-date${tag === 'Today' ? ' today' : ''}">${tag}</span></button>`; }).join('')}</div>`;
+  const statDefs = [
+    { n: P.length, l: 'photos', c: 'photos', i: 'i-photos' },
+    { n: AL.length, l: 'albums', c: 'albums', i: 'i-folder' },
+    { n: P.filter(p => p.fav).length, l: 'hearts', c: 'hearts', i: 'i-heart' },
+    { n: N.length, l: 'notes', c: 'notes', i: 'i-mail' }
+  ];
+  html += `<section class="block latest-block"><div class="block-head latest-head"><div><h2>Latest</h2><p class="latest-sub">Fresh from your album</p></div><button class="btn small" onclick="albumF='';yearF='';monthF='';q='';favF=false;placeF='';go('photos')">All photos</button></div>${latest.length ? latestGrid : ''}</section>
+    <div class="world-head"><span class="wl">Our little world</span><span class="world-cat" aria-hidden="true"></span></div>
+    <div class="stats">${statDefs.map(x => `<a class="stat ${x.c}"><span class="si"><svg class="i${x.c === 'hearts' ? ' fill' : ''}"><use href="#${x.i}"/></svg></span><strong>${x.n}</strong><span class="sl">${x.l}</span></a>`).join('')}</div>`;
   const got = letters('inbox');
   $('#v-home').innerHTML = (got.length ? `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(me)}</b><div class="mut">A letter is waiting</div></div><button class="btn small btn-primary main" id="eopen">Open me</button></div>` : `<div class="card env"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" style="vertical-align:middle"><path d="M14 22 17 3l13 11zM50 22 47 3 34 14z" fill="#ffd29d" stroke="#6b4757" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="23" rx="20" ry="16" fill="#ffd29d" stroke="#6b4757" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 21q3-4 6 0M36 21q3-4 6 0" fill="none" stroke="#6b4757" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(8,17) scale(.75)"><rect x="6" y="14" width="52" height="38" rx="8" fill="#fff3e4" stroke="#6b4757" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 19l24 19 24-19" fill="none" stroke="#6b4757" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 49c-14-9-7-19 0-12 7-7 14 3 0 12z" fill="#ff5c8a"/></g></svg><div style="flex:1;min-width:0"><b>Love letter</b><div class="mut">Write one in Notes</div></div><button class="btn small btn-primary main" id="ewrite">Write</button></div>`) + html;
   if (got.length) $('#eopen').onclick = () => openLetter();
@@ -693,13 +774,12 @@ async function addToAlbum(ids, albumId) {
   for (const p of P) if (ids.includes(p.id)) { p.albums = [...new Set([...(p.albums || []), albumId])]; await put('photos', p); }
 }
 function renderAlbums() {
-  $('#v-albums').innerHTML = `<div class="head"><h1>Albums</h1><div class="mut">${pl(AL.length, 'album')}</div></div>
-    <div class="row"><button class="btn btn-primary main small" id="anew">+ New album</button></div>
-    <div class="agrid">${AL.map(a => { const ph = P.filter(p => (p.albums || []).includes(a.id));
-      return `<button class="acard" data-a="${a.id}"><div class="acov">${ph[0] ? `<img src="${thumbUrl(ph[0])}" alt="">` : '♥'}</div><b>${esc(a.name)}</b><span class="mut">${pl(ph.length, 'item')}</span></button>`; }).join('')}</div>
+  $('#v-albums').innerHTML = `<div class="head albums-head"><div><h1>Albums</h1><div class="mut">${pl(AL.length, 'album')}</div></div><button class="btn btn-primary main small" id="anew">+ New album</button></div>
+    <div class="album-list">${AL.map(a => { const ph = P.filter(p => (p.albums || []).includes(a.id));
+      return `<button class="arow" data-a="${a.id}"><span class="arow-cover">${ph[0] ? `<img src="${thumbUrl(ph[0])}" alt="">` : '♥'}</span><span class="arow-main"><span class="arow-name">${esc(a.name)}</span><span class="arow-count">${pl(ph.length, 'item')}</span><span class="arow-previews">${ph.slice(0, 3).map(p => `<img src="${thumbUrl(p)}" alt="">`).join('')}${ph.length > 3 ? `<span class="arow-more">+${ph.length - 3}</span>` : ''}</span></span><span class="arow-go"><svg class="i"><use href="#i-right"/></svg></span></button>`; }).join('')}</div>
     ${AL.length ? '' : '<div class="card mut" style="margin-top:14px">No albums yet. Make one, then add photos with Select.</div>'}`;
   $('#anew').onclick = () => askText('New album', '', async n => { await newAlbum(n); renderAlbums(); });
-  document.querySelectorAll('.acard').forEach(c => c.onclick = () => { albumF = c.dataset.a; yearF = ''; monthF = ''; go('photos'); });
+  document.querySelectorAll('.arow').forEach(c => c.onclick = () => { albumF = c.dataset.a; yearF = ''; monthF = ''; go('photos'); });
 }
 function showSheet(html, bind) { $('#sheet').innerHTML = `<div class="sbox">${html}</div>`; $('#sheet').hidden = false; if (bind) bind(); }
 function hideSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
