@@ -143,6 +143,7 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;max-height:44vh;overflow:auto}
 .pick .tile .c{display:flex}
 .sitem{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:700;margin-bottom:8px}
+#v-photos .tile,#v-photos .tile img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#v-photos .tile img{pointer-events:none}
 </style>
 <link rel="stylesheet" href="old.css">
 <style>#app .view{max-width:640px;margin:0 auto;padding:14px 16px 130px}.tabbar button{border:0;background:none}.music{margin-bottom:24px}
@@ -303,8 +304,13 @@ const put = (s, v) => tx(s, 'readwrite', st => st.put(v));
 const putAll = (s, list) => tx(s, 'readwrite', st => { for (const v of list) st.put(v); });
 const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
 const clearAll = () => Promise.all(['photos', 'notes', 'albums', 'meta'].map(s => tx(s, 'readwrite', st => st.clear())));
+let TRASH = [];
+async function trash(id) { const p = P.find(x => x.id === id); if (p) { p.deleted = Date.now(); await put('photos', p); } }
 async function load() {
-  const every = (await all('photos')).sort((a, b) => b.date - a.date); P = every.filter(p => !(p.unlock > Date.now())); waiting = every.length - P.length;
+  const rows = await all('photos'), limit = Date.now() - 30 * 864e5;
+  for (const p of rows) if (p.deleted && p.deleted < limit) await del('photos', p.id);   // gone after 30 days
+  TRASH = rows.filter(p => p.deleted >= limit).sort((a, b) => b.deleted - a.deleted);
+  const every = rows.filter(p => !p.deleted).sort((a, b) => b.date - a.date); P = every.filter(p => !(p.unlock > Date.now())); waiting = every.length - P.length;
   N = (await all('notes')).sort((a, b) => b.date - a.date);
   AL = (await all('albums')).sort((a, b) => a.date - b.date);
   songs = (await all('meta')).filter(m => m.id.startsWith('song')).sort((a, b) => a.date - b.date);
@@ -372,7 +378,10 @@ function together() {
   const days = Math.floor((n - a) / 864e5);
   let next = new Date(n.getFullYear(), a.getMonth(), a.getDate()); if (next < n) next = new Date(n.getFullYear() + 1, a.getMonth(), a.getDate());
   const mile = Math.floor(days / 100) * 100 + 100;
-  return { days, m, d: Math.floor((n - t) / 864e5), ann: Math.round((next - n) / 864e5), mile, mileIn: mile - days,
+  const monthday = k => new Date(a.getFullYear(), a.getMonth() + k, Math.min(a.getDate(), new Date(a.getFullYear(), a.getMonth() + k + 1, 0).getDate()));
+  let k = Math.max(1, (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth()); if (monthday(k) < n) k++;
+  const mon = Math.round((monthday(k) - n) / 864e5);
+  return { days, mon, m, d: Math.floor((n - t) / 864e5), ann: Math.round((next - n) / 864e5), mile, mileIn: mile - days,
     since: a.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) };
 }
 const fmt = ms => new Date(ms).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
@@ -405,7 +414,7 @@ function renderHome() {
     : `<div class="print print-empty" onclick="openGallery()"><span class="print-photo"></span><span class="print-cap">Add our first photo</span></div>`)
     + `</div><div class="hero-copy"><p class="greet">${hi}, ${esc(me)} 💗</p>` + (t
     ? `<h1 class="display hero-title"><span class="count">${t.days}</span> days of you and <span class="hero-name">${esc(her)}</span></h1><p class="muted hero-sub"><span class="pill">${pl(t.m, 'month')}</span><span class="pill">${pl(t.d, 'day')}</span> since ${t.since}</p>
-      <div class="chips"><div class="chip"><span><strong>Anniversary in ${pl(t.ann, 'day')}</strong><small>${t.since.replace(/, \d+$/, '')}</small></span></div><div class="chip"><span><strong>Day ${t.mile} in ${pl(t.mileIn, 'day')}</strong><small>Next milestone</small></span></div></div>`
+      <div class="chips"><div class="chip"><span><strong>${t.mon ? 'Monthsary in ' + pl(t.mon, 'day') : 'Happy monthsary! 💗'}</strong><small>Every month</small></span></div><div class="chip"><span><strong>Anniversary in ${pl(t.ann, 'day')}</strong><small>${t.since.replace(/, \d+$/, '')}</small></span></div><div class="chip"><span><strong>Day ${t.mile} in ${pl(t.mileIn, 'day')}</strong><small>Next milestone</small></span></div></div>`
     : `<h1 class="display hero-title">${esc(S.title || 'Our story')}</h1><p class="muted hero-sub">Count your days together.</p><button class="btn small" onclick="go('settings')">Set our anniversary</button>`) + `</div></section>`;
   html += `<div class="card music"><span class="disc" id="disc"></span><div class="mt"><b>${esc(song ? song.title : 'Our song')}</b><span class="mut">${song ? pl(songs.length, 'song') : 'No song yet'}</span></div>${song
     ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><button class="ib" id="mnext" aria-label="Next song"><svg class="i"><use href="#i-right"/></svg></button><button class="ib" id="mchange" aria-label="Songs"><svg class="i"><use href="#i-music"/></svg></button>`
@@ -421,7 +430,7 @@ function renderHome() {
     <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
   html += `<section class="block"><div class="block-head"><h2>Latest</h2><button class="btn small" onclick="go('photos')">All photos</button></div>${strip(P.slice(0, 12))}</section>
     <div class="stats">${[[P.length, 'photos'], [AL.length, 'albums'], [P.filter(p => p.fav).length, 'hearts'], [N.length, 'notes']].map(x => `<a><strong>${x[0]}</strong><span>${x[1]}</span></a>`).join('')}</div>`;
-  $('#v-home').innerHTML = `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(her)}</b><div class="mut">${S.letter ? 'A letter is waiting' : 'Write her a letter'}</div></div><button class="btn small btn-primary main" id="eopen">${S.letter ? 'Open me' : 'Write'}</button></div>` + html;
+  $('#v-home').innerHTML = `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(me)}</b><div class="mut">${S.letter ? 'A letter is waiting' : 'Write a letter'}</div></div><button class="btn small btn-primary main" id="eopen">${S.letter ? 'Open me' : 'Write'}</button></div>` + html;
   $('#eopen').onclick = () => S.letter ? openLetter() : writeLetter();
   $('#v-home .hero-print').after($('#v-home .music'));
   $('#mchange').onclick = () => songs.length ? songList() : $('#songpick').click();
@@ -515,10 +524,26 @@ function renderPhotos() {
       albumF = ''; await load(); go('albums');
     };
   }
-  document.querySelectorAll('.tile').forEach(t => t.onclick = () => {
+  document.querySelectorAll('#v-photos .tile').forEach(t => {
     const id = t.dataset.id;
-    if (!selMode) return openViewer(vis().findIndex(p => p.id === id), 'vis');
-    sel.has(id) ? sel.delete(id) : sel.add(id); t.classList.toggle('on'); barUpdate();
+    let timer, held = false, x = 0, y = 0;
+    const stop = () => clearTimeout(timer);
+    t.onpointerdown = e => {
+      stop(); held = false; x = e.clientX; y = e.clientY;
+      timer = setTimeout(() => {          // long press: start selecting
+        held = true;
+        if (!selMode) startSelect();
+        sel.add(id); t.classList.add('on'); barUpdate();
+      }, 450);
+    };
+    t.onpointermove = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); };  // scrolling
+    t.onpointerup = t.onpointercancel = t.onpointerleave = stop;
+    t.oncontextmenu = e => e.preventDefault();
+    t.onclick = () => {
+      if (held) { held = false; return; }  // the tap that ends a long press
+      if (!selMode) return openViewer(vis().findIndex(p => p.id === id), 'vis');
+      sel.has(id) ? sel.delete(id) : sel.add(id); t.classList.toggle('on'); barUpdate();
+    };
   });
 }
 function startSelect() { selMode = true; $('#v-photos').classList.add('sel'); $('#bar').hidden = false; $('#brem').hidden = !albumF; $('#balb').hidden = !!albumF; barUpdate(); }
@@ -587,9 +612,16 @@ $('#brem').onclick = async () => {
   for (const p of P) if (sel.has(p.id)) { p.albums = (p.albums || []).filter(x => x !== albumF); await put('photos', p); }
   toast('Removed from the album'); endSelect(); await load(); renderPhotos();
 };
+function openTrash() {
+  const left = p => pl(Math.max(1, Math.ceil((p.deleted + 30 * 864e5 - Date.now()) / 864e5)), 'day');
+  showSheet(`<h2>Recently Deleted</h2>${TRASH.length ? `<p class="mut">Restore brings a photo back.</p>` + TRASH.map(p => `<div class="row" style="margin-bottom:8px"><img src="${thumbUrl(p)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px"><small class="mut">${left(p)} left</small><span class="sp"></span><button class="btn small" data-back="${p.id}">Restore</button><button class="btn small bad" data-gone="${p.id}">Delete</button></div>`).join('') : '<p class="mut">Nothing here.</p>'}`);
+  const done = async () => { await load(); go('settings'); openTrash(); };
+  document.querySelectorAll('#sheet [data-back]').forEach(b => b.onclick = async () => { const p = TRASH.find(x => x.id === b.dataset.back); delete p.deleted; await put('photos', p); await done(); });
+  document.querySelectorAll('#sheet [data-gone]').forEach(b => b.onclick = async () => { if (!confirm('Delete forever?')) return; const id = b.dataset.gone; await del('photos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); await done(); });
+}
 $('#bdel').onclick = async () => {
-  if (!sel.size || !confirm('Delete ' + sel.size + ' item(s) from this phone?')) return;
-  for (const id of [...sel]) { await del('photos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
+  if (!sel.size || !confirm('Move ' + sel.size + ' item(s) to Recently Deleted?')) return;
+  for (const id of [...sel]) await trash(id);
   await load(); endSelect(); renderPhotos();
 };
 
@@ -737,8 +769,8 @@ $('#vprev').onclick = () => openViewer(vIndex - 1, vMode); $('#vnext').onclick =
 $('#vheart').onclick = async () => { const p = vList()[vIndex]; p.fav = !p.fav; await put('photos', p); $('#vheart').textContent = p.fav ? '♥' : '♡'; };
 $('#valb').onclick = () => { const p = vList()[vIndex]; pickAlbum(async id => { await addToAlbum([p.id], id); toast('Added to the album'); await load(); }); };
 $('#vdel').onclick = async () => {
-  const p = vList()[vIndex]; if (!confirm('Delete this from the phone?')) return;
-  await del('photos', p.id); urls.delete(p.id); await load();
+  const p = vList()[vIndex]; if (!confirm('Move this to Recently Deleted?')) return;
+  await trash(p.id); await load();
   if (!vList().length) closeViewer(); else openViewer(Math.min(vIndex, vList().length - 1), vMode);
 };
 let tx0 = 0;
@@ -778,6 +810,7 @@ function renderSettings() {
       <p class="mut" style="margin-top:8px">The app locks by itself after 30 seconds away. If you forget the PIN, the only way in is to erase the app data.</p></div>
     <div class="card"><h2>Backup</h2><p class="mut">Everything is stored only on this phone. Save a backup file now and then, and keep it somewhere safe (or send it to your partner so they can restore it on their phone).</p>
       <div class="row" style="margin-top:10px"><button class="btn btn-primary main" id="s-export">Save backup</button><button class="btn" id="s-import">Restore backup</button></div></div>
+    <div class="card"><h2>Recently Deleted</h2><p class="mut">Deleted photos stay here for 30 days.</p><button class="btn" onclick="openTrash()">Open (${TRASH.length})</button></div>
     <div class="card"><h2>Erase</h2><button class="btn bad" id="s-erase">Erase everything on this phone</button></div>`;
   $('#s-save').onclick = () => { S.title = $('#s-title').value.trim(); S.me = $('#s-me').value.trim(); S.partner = $('#s-partner').value.trim(); S.anniv = $('#s-anniv').value; toast('Saved'); };
   $('#s-hue').oninput = e => { S.hue = e.target.value; look(); };
@@ -846,7 +879,7 @@ function backupPhotoPicker(chosen) {
 async function exportBackup(opts) {
   toast('Preparing backup...', 60000);
   const pk = opts.photos, [allPh, nt, al, meta] = await Promise.all([
-    all('photos'), opts.notes ? all('notes') : [], opts.albums ? all('albums') : [], opts.songs ? all('meta') : []]);
+    all('photos').then(r => r.filter(p => !p.deleted)), opts.notes ? all('notes') : [], opts.albums ? all('albums') : [], opts.songs ? all('meta') : []]);
   const ph = allPh.filter(p => !pk || pk.has(p.id)), sgs = meta.filter(m => m.id.startsWith('song')), parts = [], list = [];  for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
   sgs.forEach(x => parts.push(x.blob));
   const inf = opts.info ? { me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, letter: S.letter } : {};
