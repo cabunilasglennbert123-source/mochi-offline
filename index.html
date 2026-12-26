@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi</title>
+<meta name="theme-color" content="#ffe3ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mochi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Mochi offline: same cozy pastel + cats look as the online app. Everything is stored on this phone.
+   Nothing moves except the little hearts around the photo frame. */
+@font-face{font-family:"Fredoka";font-weight:500;font-display:swap;src:url(fonts/fredoka-500.woff2) format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:600;font-display:swap;src:url(fonts/fredoka-600.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url(fonts/nunito-400.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:600;font-display:swap;src:url(fonts/nunito-600.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url(fonts/nunito-700.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-400.woff2) format("woff2")}
+:root,html[data-theme="soft"]{
+  --h:340;--bg:hsl(var(--h) 78% 94%);--bg-2:hsl(calc(var(--h) + 38) 80% 93%);--bg-glow:hsl(var(--h) 95% 82% / .55);
+  --surface:hsl(var(--h) 85% 97.5%);--surface-2:hsl(var(--h) 70% 92%);--ink:hsl(var(--h) 32% 22%);--ink-2:hsl(var(--h) 22% 31%);
+  --muted:hsl(var(--h) 16% 37%);--rose:hsl(var(--h) 82% 72%);--rose-2:hsl(var(--h) 65% 26%);--rose-ink:hsl(var(--h) 55% 15%);
+  --line:hsl(var(--h) 35% 35% / .18);--line-2:hsl(var(--h) 35% 35% / .32);
+  --shadow:0 1px 0 hsl(0 0% 100% / .7) inset,0 14px 30px -18px hsl(var(--h) 55% 45% / .5);--pop:0 24px 50px -14px hsl(var(--h) 50% 35% / .4);
+  --glass:hsl(var(--h) 85% 96% / .94);--print:#fffdfb;--print-ink:hsl(var(--h) 30% 26%);--photo-bg:hsl(var(--h) 80% 90%);
+  --grad:linear-gradient(140deg,hsl(var(--h) 90% 80%),hsl(var(--h) 80% 68%));--danger:hsl(350 65% 46%);color-scheme:light;
+  --display:"Fredoka",system-ui,sans-serif;--body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--hand:"Patrick Hand","Comic Sans MS",cursive;
+  --cat-face:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M11 28 L8 7 L26 16Z' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M53 28 L56 7 L38 16Z' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M13 22 L11.6 11.5 L21 16.5Z' fill='%23ffb7c5'/%3E%3Cpath d='M51 22 L52.4 11.5 L43 16.5Z' fill='%23ffb7c5'/%3E%3Cellipse cx='32' cy='39' rx='25' ry='20' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.5'/%3E%3Cellipse cx='22' cy='37' rx='3' ry='4' fill='%234a2f3d'/%3E%3Cellipse cx='42' cy='37' rx='3' ry='4' fill='%234a2f3d'/%3E%3Ccircle cx='23' cy='35.5' r='1.2' fill='%23fff'/%3E%3Ccircle cx='43' cy='35.5' r='1.2' fill='%23fff'/%3E%3Cellipse cx='14.5' cy='46' rx='4.5' ry='3' fill='%23ffb3c1' opacity='.85'/%3E%3Cellipse cx='49.5' cy='46' rx='4.5' ry='3' fill='%23ffb3c1' opacity='.85'/%3E%3Cpath d='M29.5 42.5 h5 l-2.5 3z' fill='%23ff8fa3'/%3E%3Cpath d='M32 45.5 q-3 4 -6.5 1.5 M32 45.5 q3 4 6.5 1.5' fill='none' stroke='%236b4a5a' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M2 40 l9 2 M2 47 l9 -2 M62 40 l-9 2 M62 47 l-9 -2' stroke='%236b4a5a' stroke-width='1.4' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E");--cat-sit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 90'%3E%3Cpath d='M56 80 Q80 80 74 54 Q72 46 66 52' fill='none' stroke='%236b4a5a' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M56 80 Q80 80 74 54 Q72 46 66 52' fill='none' stroke='%23ffcf9e' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M22 86 Q14 56 30 46 L50 46 Q66 56 58 86Z' fill='%23ffcf9e' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cellipse cx='40' cy='68' rx='9' ry='15' fill='%23fff3e4'/%3E%3Cellipse cx='29' cy='86' rx='9' ry='4.2' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.2'/%3E%3Cellipse cx='51' cy='86' rx='9' ry='4.2' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.2'/%3E%3Cpath d='M22 24 L19 3 L35 14Z' fill='%23ffcf9e' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M58 24 L61 3 L45 14Z' fill='%23ffcf9e' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M23 19 L21.8 8.5 L31 14Z' fill='%23ffb7c5'/%3E%3Cpath d='M57 19 L58.2 8.5 L49 14Z' fill='%23ffb7c5'/%3E%3Cellipse cx='40' cy='31' rx='21' ry='17' fill='%23ffcf9e' stroke='%236b4a5a' stroke-width='2.5'/%3E%3Cpath d='M40 15 v6 M33.5 16.5 l1.6 5 M46.5 16.5 l-1.6 5' stroke='%23e8a56b' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M28 31 q4 -5 8 0 M44 31 q4 -5 8 0' fill='none' stroke='%234a2f3d' stroke-width='2.4' stroke-linecap='round'/%3E%3Cellipse cx='25' cy='38' rx='4' ry='2.6' fill='%23ffb3c1' opacity='.85'/%3E%3Cellipse cx='55' cy='38' rx='4' ry='2.6' fill='%23ffb3c1' opacity='.85'/%3E%3Cpath d='M37.5 36 h5 l-2.5 3z' fill='%23ff8fa3'/%3E%3Cpath d='M40 39 q-2.5 3.5 -5.5 1.2 M40 39 q2.5 3.5 5.5 1.2' fill='none' stroke='%236b4a5a' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");--cat-peek:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 60'%3E%3Cpath d='M24 40 L20 6 L46 22Z' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M86 40 L90 6 L64 22Z' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M26 33 L23.4 12 L39 22.5Z' fill='%23ffb7c5'/%3E%3Cpath d='M84 33 L86.6 12 L71 22.5Z' fill='%23ffb7c5'/%3E%3Cellipse cx='55' cy='52' rx='35' ry='30' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.5'/%3E%3Cellipse cx='41' cy='39' rx='3.6' ry='4.6' fill='%234a2f3d'/%3E%3Cellipse cx='69' cy='39' rx='3.6' ry='4.6' fill='%234a2f3d'/%3E%3Ccircle cx='42.2' cy='37.4' r='1.4' fill='%23fff'/%3E%3Ccircle cx='70.2' cy='37.4' r='1.4' fill='%23fff'/%3E%3Cellipse cx='32' cy='47' rx='5' ry='3' fill='%23ffb3c1' opacity='.85'/%3E%3Cellipse cx='78' cy='47' rx='5' ry='3' fill='%23ffb3c1' opacity='.85'/%3E%3Cpath d='M52 44 h6 l-3 3.4z' fill='%23ff8fa3'/%3E%3Cpath d='M55 47.4 q-3 3.6 -6.5 1.2 M55 47.4 q3 3.6 6.5 1.2' fill='none' stroke='%236b4a5a' stroke-width='1.8' stroke-linecap='round'/%3E%3Cellipse cx='30' cy='57' rx='10' ry='6' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.3'/%3E%3Cellipse cx='80' cy='57' rx='10' ry='6' fill='%23fff3e4' stroke='%236b4a5a' stroke-width='2.3'/%3E%3Cpath d='M26 54 v5 M30 53 v6 M34 54 v5 M76 54 v5 M80 53 v6 M84 54 v5' stroke='%236b4a5a' stroke-width='1.3' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E");--paws:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cg transform='translate(14 22) rotate(-18) scale(1.5)'%3E%3Cellipse cx='12' cy='16.5' rx='6.2' ry='5.2'/%3E%3Cellipse cx='4.6' cy='10.5' rx='2.3' ry='3.1'/%3E%3Cellipse cx='9.2' cy='5.6' rx='2.5' ry='3.4'/%3E%3Cellipse cx='14.8' cy='5.6' rx='2.5' ry='3.4'/%3E%3Cellipse cx='19.4' cy='10.5' rx='2.3' ry='3.1'/%3E%3C/g%3E%3Cg transform='translate(88 86) rotate(22) scale(1.2)'%3E%3Cellipse cx='12' cy='16.5' rx='6.2' ry='5.2'/%3E%3Cellipse cx='4.6' cy='10.5' rx='2.3' ry='3.1'/%3E%3Cellipse cx='9.2' cy='5.6' rx='2.5' ry='3.4'/%3E%3Cellipse cx='14.8' cy='5.6' rx='2.5' ry='3.4'/%3E%3Cellipse cx='19.4' cy='10.5' rx='2.3' ry='3.1'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-theme="night"]{
+  --bg:hsl(var(--h) 30% 9%);--bg-2:hsl(calc(var(--h) + 38) 30% 11%);--bg-glow:hsl(var(--h) 100% 65% / .16);
+  --surface:hsl(var(--h) 24% 13.5%);--surface-2:hsl(var(--h) 22% 18%);--ink:hsl(var(--h) 40% 95%);--ink-2:hsl(var(--h) 22% 80%);
+  --muted:hsl(var(--h) 14% 64%);--rose:hsl(var(--h) 100% 68%);--rose-2:hsl(var(--h) 100% 79%);--rose-ink:#fff;
+  --line:rgba(247,241,234,.11);--line-2:rgba(247,241,234,.2);--shadow:0 18px 40px -22px rgba(0,0,0,.8);--pop:0 24px 60px -10px rgba(0,0,0,.6);
+  --glass:hsl(var(--h) 30% 9% / .94);--print:#f7f1ea;--print-ink:#3a2530;--photo-bg:hsl(var(--h) 25% 20%);
+  --grad:linear-gradient(140deg,hsl(var(--h) 100% 76%),hsl(var(--h) 100% 66%) 60%,hsl(calc(var(--h) - 20) 70% 48%));--danger:#ff6b7e;color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{position:relative;font:400 16px/1.55 var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:radial-gradient(900px 520px at 88% -8%,var(--bg-glow),transparent 62%),radial-gradient(760px 480px at -6% 104%,color-mix(in srgb,var(--bg-2) 90%,transparent),transparent 64%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--rose);opacity:.13;-webkit-mask:var(--paws) 0 0/150px 150px;mask:var(--paws) 0 0/150px 150px}
+html[data-theme="night"] body::before{opacity:.08}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+h1,h2,.big,.brand-name{font-family:var(--display);font-weight:600;letter-spacing:0}
+h1{font-size:34px;line-height:1.1}h2{font-size:21px;margin-bottom:8px}
+.mut{color:var(--muted);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.chk{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line-2);background:var(--surface);font-weight:700;box-shadow:var(--shadow)}
+.btn.main{border-color:transparent;color:var(--rose-ink);background:linear-gradient(90deg,hsl(var(--h) 85% 81%),hsl(var(--h) 80% 68%));box-shadow:0 10px 22px -12px var(--rose),0 2px 0 hsl(0 0% 100% / .35) inset}
+.btn.small{min-height:36px;padding:0 15px;font-size:14px}.btn.bad{color:var(--danger)}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 4px}
+input,textarea{width:100%;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface-2)}
+input[type=checkbox]{width:auto}input[type=range]{padding:0;accent-color:var(--rose)}
+textarea{min-height:96px;resize:vertical;font-family:var(--hand);font-size:19px;line-height:1.45}
+/* PIN screen (looks like the login page) */
+#lock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:70px 18px 24px;overflow-y:auto}
+.lcard{position:relative;width:min(100%,400px);display:grid;justify-items:center;gap:6px;padding:26px 22px 22px;border-radius:24px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--pop)}
+.lcard::before{content:"";position:absolute;left:50%;top:-52px;width:118px;height:64px;transform:translateX(-50%);background:var(--cat-peek) center bottom/contain no-repeat;pointer-events:none}
+.print{position:relative;background:var(--print);padding:12px 12px 0;border-radius:6px;box-shadow:0 2px 3px hsl(var(--h) 30% 30% / .2),0 24px 40px -16px hsl(var(--h) 50% 35% / .5)}
+.print::before{content:"";position:absolute;z-index:3;top:-13px;left:50%;width:88px;height:26px;translate:-50% 0;rotate:-3deg;border-radius:3px;pointer-events:none;box-shadow:0 2px 6px hsl(var(--h) 40% 30% / .22);background:repeating-linear-gradient(135deg,hsl(var(--h) 90% 84% / .88) 0 9px,hsl(var(--h) 100% 92% / .88) 9px 18px)}
+.print .cap{display:block;padding:12px 6px 16px;font:400 22px/1.1 var(--hand);color:var(--print-ink);text-align:center}
+.lp{width:150px;transform:rotate(-3deg);margin-bottom:10px}.lp .ph{aspect-ratio:1/1;background:var(--cat-face) center 58%/58% no-repeat,var(--photo-bg)}.lp .cap{font-size:18px;padding:8px 2px 11px}
+.lcard h1{text-align:center;font-size:34px}.lcard .mut{text-align:center}
+#dots{display:flex;gap:14px;margin:10px 0 4px}#dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--rose)}#dots i.on{background:var(--rose)}
+#lm{min-height:20px;color:var(--danger);font-size:14px;text-align:center}
+#pad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px;margin:4px 0 8px}
+#pad button{width:72px;height:72px;border-radius:50%;background:var(--surface-2);border:1.5px solid var(--line);font:500 25px var(--display);box-shadow:var(--shadow)}
+/* layout */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--glass);border-bottom:1px solid var(--line)}
+.brand-mark{width:38px;height:38px;border-radius:14px;background:var(--cat-face) center 55%/80% no-repeat,var(--grad);box-shadow:0 6px 14px -8px var(--rose)}
+.brand-name{font-size:24px}
+.view{max-width:640px;margin:0 auto;padding:14px 16px 130px}
+.head{position:relative;padding-right:84px;min-height:76px;margin-bottom:6px}
+.head::after{content:"";position:absolute;right:2px;bottom:-2px;width:68px;height:76px;background:var(--cat-sit) center bottom/contain no-repeat;pointer-events:none}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:30;display:flex;justify-content:space-around;align-items:center;padding:8px 6px;border-radius:30px;background:var(--glass);border:1.5px solid var(--line);box-shadow:var(--pop);max-width:620px;margin:0 auto}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:16px;color:var(--muted)}
+nav button.on{background:var(--surface-2);color:var(--rose-2)}nav button b{font-size:20px;line-height:1;font-weight:400}
+nav .plus{position:relative;isolation:isolate;width:56px;height:56px;margin-top:-26px;border-radius:50%;background:var(--grad);color:#fff;font-size:32px;padding:0;justify-content:center;box-shadow:0 12px 26px -8px var(--rose),0 0 0 5px var(--bg)}
+nav .plus::before,nav .plus::after{content:"";position:absolute;top:-8px;z-index:-1;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid var(--rose)}
+nav .plus::before{left:3px;transform:rotate(-14deg)}nav .plus::after{right:3px;transform:rotate(14deg)}
+/* home */
+.greet{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-weight:600}
+.greet::before{content:"";width:28px;height:24px;background:var(--cat-face) center/contain no-repeat}
+.big{font-size:clamp(32px,9vw,42px);line-height:1.08;margin:6px 0 12px}.big em{font-style:normal;color:var(--rose)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px;font-size:14px;color:var(--muted);box-shadow:var(--shadow)}.chip b{display:block;font-size:15px;color:var(--ink)}
+.row .chip{padding:6px 14px;border-radius:999px;color:var(--ink)}
+.moty{display:block;width:max-content;margin:18px auto -12px;position:relative;z-index:4;padding:7px 18px;border-radius:999px;background:var(--rose);color:#fff;font:800 12px var(--body);letter-spacing:.16em;text-shadow:0 1px 2px hsl(var(--h) 50% 30% / .35)}
+.frame{position:relative;width:min(76vw,300px);margin:6px auto 22px}
+.frame .print{transform:rotate(-2deg)}.frame .ph{aspect-ratio:4/5}
+.ph{background:var(--photo-bg);overflow:hidden;border-radius:2px}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.h{position:absolute;color:#ff5d8f;line-height:1;pointer-events:none;animation:fl 4s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.strip img{width:96px;height:96px;object-fit:cover;border-radius:16px;flex:none}
+/* photos */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--photo-bg);padding:0}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .f{position:absolute;left:6px;bottom:4px;color:#ff5d8f;font-size:18px;text-shadow:0 0 4px #fff}
+.tile .v{position:absolute;right:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 0 4px #000}
+.tile .c{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.18);color:#fff;font-size:15px;display:none;align-items:center;justify-content:center}
+.sel .tile .c{display:flex}.tile.on .c{background:var(--rose)}.tile.on{outline:3px solid var(--rose);outline-offset:-3px}
+.mon{margin:16px 2px 6px;font:500 19px var(--display)}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:40;display:flex;gap:8px;align-items:center;padding:10px 14px;border-radius:24px;background:var(--glass);border:1.5px solid var(--line);box-shadow:var(--pop);max-width:620px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+#bar b{white-space:nowrap;font-size:14px}#bar .btn{padding:0 11px;white-space:nowrap}
+#bar::-webkit-scrollbar{display:none}#bar>*{flex-shrink:0}
+/* viewer */
+#viewer{position:fixed;inset:0;z-index:60;background:#150b0f;display:flex;align-items:center;justify-content:center}
+#viewer img,#viewer video{max-width:100%;max-height:100%}
+#vtop{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;color:#fff}
+#vtop button{color:#fff;font-size:22px;padding:6px 12px}
+.arr{position:absolute;top:50%;color:#fff;font-size:34px;padding:16px;opacity:.8}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);z-index:90;background:var(--rose-2);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:700}
+.note{border-top:1px solid var(--line);padding:10px 0}.note:first-child{border:0}.note .t{font:400 20px/1.4 var(--hand);white-space:pre-wrap}
+
+/* icons, header and the new screens */
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.i.fill{fill:currentColor;stroke-width:1.2}
+header{background:var(--bg)}
+.hb{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);background:var(--surface-2);border:1.5px solid var(--line)}
+nav{background:hsl(var(--h) 85% 97% / .97)}
+html[data-theme="night"] nav{background:hsl(var(--h) 30% 10% / .97)}
+nav button .i{width:23px;height:23px}
+nav .plus .i{width:28px;height:28px;stroke-width:2.6}
+select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;color:var(--ink);max-width:46vw}
+.ib{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--surface-2);border:1.5px solid var(--line)}
+.ib.bad{color:var(--danger)}
+.music{display:flex;align-items:center;gap:12px}.music .mt{flex:1;min-width:0}.music .mt b,.music .mt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{width:46px;height:46px;border-radius:50%;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 20px -10px var(--rose)}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.acard{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:10px;text-align:left;box-shadow:var(--shadow)}
+.acard b{display:block;font-family:var(--display);font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acov{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--photo-bg);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--rose);margin-bottom:8px}.acov img{width:100%;height:100%;object-fit:cover;display:block}
+#sheet{position:fixed;inset:0;z-index:80;background:rgba(40,10,25,.45);display:flex;align-items:flex-end;justify-content:center}
+.sbox{width:min(100%,520px);background:var(--surface);border-radius:26px 26px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:80vh;overflow:auto}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;max-height:44vh;overflow:auto}
+.pick .tile .c{display:flex}
+.sitem{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:700;margin-bottom:8px}
+#v-photos .tile,#v-photos .tile img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#v-photos .tile img{pointer-events:none}
+.paper{background:repeating-linear-gradient(#fffaf3 0 31px,#f3c9d2 31px 32px);color:#4a2530;border:2px solid #f2a7b8;border-radius:18px;padding:16px 20px;margin-bottom:12px;text-align:center;box-shadow:0 8px 24px -10px #0005}
+.paper .lseal{font-size:44px}.ptext,.psign{font:400 24px/32px var(--hand);white-space:pre-wrap;text-align:left;margin:0}.psign{text-align:right;margin-top:32px}
+.paper textarea,.paper input{background:transparent;border:0;width:100%;color:#4a2530;font:400 24px/32px var(--hand)}.paper textarea{min-height:192px}
+.lrow{display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin-bottom:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:left}.lrow b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#v-notes .note{display:block}
+#env{position:fixed;inset:0;z-index:88;border:0;background:rgba(60,15,35,.82);color:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
+.envbox{position:relative;width:240px;height:160px;border-radius:14px;background:linear-gradient(#ffd3de,#ffb3c6);box-shadow:0 18px 40px #0007;animation:bob 1.6s ease-in-out infinite;perspective:600px}
+.envbox .flap{position:absolute;inset:0 0 auto;height:90px;background:#ff8fab;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
+.envbox b{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:40px;transition:top .9s .5s,font-size .9s .5s}
+#env.open .flap{transform:rotateX(180deg)}#env.open .envbox b{top:-30px;font-size:64px}
+#env em{position:absolute;bottom:-40px;font-size:26px;font-style:normal;animation:rise 1.6s ease-out forwards}
+@keyframes rise{to{transform:translateY(-90vh);opacity:0}}@keyframes bob{50%{transform:translateY(-8px)}}
+</style>
+<link rel="stylesheet" href="old.css">
+<style>#app .view{max-width:640px;margin:0 auto;padding:14px 16px 130px}.tabbar button{border:0;background:none}.music{margin-bottom:24px}
+#app .grid,#gal .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:6px}
+#gal #glist{flex:1;min-height:0}
+#app .grid .tile,#gal .grid .tile{display:block;position:relative;width:100%;height:auto;aspect-ratio:1;margin:0;padding:0;overflow:hidden}
+#app .grid .tile img,#gal .grid .tile img{position:static;width:100%;height:100%;object-fit:cover;opacity:1}
+.tabbar .tab-add{background:var(--grad);color:#fff}
+/* polish */
+header.top{padding-left:16px;padding-right:12px;gap:8px}
+#v-home .hero{display:block;padding:0;text-align:center}
+#v-home .hs-kicker{font:500 20px var(--display);margin:2px 0 20px;color:var(--rose-2)}
+#v-home .frame{width:min(70vw,300px);margin:0 auto 26px}#v-home .hero-print .print{width:100%}
+#v-home .print-empty{width:min(70vw,290px);margin:8px auto 24px}
+#v-home .greet{justify-content:center;margin-bottom:4px}
+#v-home .hero-title{font-size:clamp(32px,9vw,44px);margin-bottom:6px}
+#v-home .hero-sub{margin:0 0 12px}
+#v-home .chips{display:grid;grid-template-columns:1fr 1fr;text-align:left}
+#v-home .music{margin:20px 0 26px;border-radius:999px;padding:10px 12px 10px 10px}
+#v-home .block h2{margin:0}#v-home .block{margin-bottom:24px}
+#app .head{min-height:72px;margin-bottom:10px}
+#v-photos input[type=search]{border-radius:999px;padding:12px 18px}
+.filters{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:10px}.filters #fpl{grid-column:1/-1}
+.filters select,.filters .btn{width:100%;max-width:none;min-height:42px;padding:0 12px;font-size:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#anew{width:100%;min-height:46px}
+#v-albums>.card.mut,#v-notes .card>span.mut{display:block;text-align:center;padding-top:92px;background:var(--cat-face) center 14px/74px no-repeat,var(--surface)}
+#v-notes .card>span.mut{background-color:transparent}
+#v-notes .btn.main,#v-settings .btn.main{width:100%}
+#vtop{justify-content:flex-end;background:linear-gradient(#000a,transparent)}#vtop button{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}#vclose{margin-right:auto}#vtop .sp{display:none}
+.sbox{box-shadow:0 -12px 40px -12px #0006}.sbox .row select{flex:1;max-width:none;min-height:44px}.sbox .row .btn{flex:1}
+/* old web Home */
+#v-home .hero,#v-home .hero-copy{text-align:left}#v-home .hero-print{display:flex;flex-direction:column;align-items:center}
+#v-home .hs-kicker{margin:10px 0 0;padding:6px 18px;border-radius:999px;background:linear-gradient(135deg,#ff5c93,#ff8fb4);color:#fff;font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase}
+#v-home .frame{width:100%;margin:0;display:flex;justify-content:center}#v-home .hero-print .pf-wrap{width:min(76%,300px)}#v-home .hero-print .pf-wrap .print{width:100%}
+#v-home .print-note{margin:10px 0 0;text-align:center}#v-home .greet{justify-content:flex-start}
+#v-home .hero-title{font-size:clamp(30px,8.4vw,44px)}.hero-name{color:hsl(338 78% 60%)}.hero-name::after{content:"\2665";font-size:.45em;vertical-align:top}
+.pill{display:inline-block;padding:3px 13px;margin-right:6px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+#v-home .music{margin:4px 0 22px;text-align:left}
+.env{display:flex;gap:12px;align-items:center}
+#v-home .music{gap:10px}.disc{width:58px;height:58px;flex:none;border-radius:50%;background:radial-gradient(circle,#fff 0 4%,#ff7fa5 5% 22%,#2b1720 23% 34%,#4a2b38 35% 37%,#2b1720 38%);position:relative}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 40deg,#fff4 60deg,transparent 80deg 220deg,#fff3 240deg,transparent 260deg)}.disc.spin{animation:rot 3s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+#gal{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#gal .row{padding:10px}#glist{overflow:auto;flex:1;padding:0 6px 20px;align-content:start}#gal .tile .c{display:flex}
+#show{position:fixed;inset:0;z-index:95;background:#150b0f;display:flex;align-items:center;justify-content:center}#show img{max-width:100%;max-height:100%}</style>
+<style>/* lock screen: fit in one screen */
+#lock{padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px);align-items:safe center}
+#lock .lcard{margin:auto;gap:4px;padding:2.6vh 18px 2vh}
+#lock .lcard::before{display:none}
+#lock .print.lp{width:min(150px,19vh);margin:0 0 1vh;padding:8px 8px 0}
+#lock .lp .cap{font-size:16px;padding:5px 2px 7px}
+#lock h1{font-size:clamp(24px,4.2vh,32px)}
+#lock #dots{margin:6px 0 0}#lock #lm{min-height:16px}
+#lock #pad{grid-template-columns:repeat(3,min(68px,8.6vh));gap:1.3vh 20px;margin:0}
+#lock #pad button{width:min(68px,8.6vh);height:min(68px,8.6vh)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+</svg>
+
+<div id="lock">
+  <div class="lcard">
+    <div class="print lp"><div class="ph"></div><span class="cap">Mochi</span></div>
+    <h1 id="lh">Welcome back</h1>
+    <p class="mut" id="lt">Enter your PIN</p>
+    <div id="dots"><i></i><i></i><i></i><i></i></div>
+    <div id="lm"></div>
+    <div id="pad"></div>
+    <button class="btn small" id="lcancel" hidden>Cancel</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><span class="brand-mark"></span><b class="brand-name" id="brand">Our story</b><span class="sp"></span>
+    <button class="hb" id="hplaces" aria-label="Places"><svg class="i"><use href="#i-pin"/></svg></button><button class="hb" id="hshow" aria-label="Slideshow"><svg class="i"><use href="#i-play"/></svg></button><button class="hb" id="hset" aria-label="Settings"><svg class="i"><use href="#i-sliders"/></svg></button></header>
+  <main>
+    <section class="view" id="v-home"></section>
+    <section class="view" id="v-photos" hidden></section>
+    <section class="view" id="v-albums" hidden></section>
+    <section class="view" id="v-notes" hidden></section><section class="view" id="v-places" hidden></section>
+    <section class="view" id="v-settings" hidden></section>
+  </main>
+  <div id="bar" hidden>
+    <b id="bcount">0 selected</b><span class="sp"></span>
+    <button class="btn small" id="ball">All</button>
+    <button class="btn small" id="bdate">Date</button>
+    <button class="btn small" id="bcap">Caption</button>
+    <button class="btn small" id="bpl">Place</button>
+    <button class="ib" id="bheart" aria-label="Heart"><svg class="i fill"><use href="#i-heart"/></svg></button>
+    <button class="ib" id="balb" aria-label="Add to album"><svg class="i"><use href="#i-folder"/></svg></button>
+    <button class="btn small" id="brem" hidden>Remove</button>
+    <button class="ib bad" id="bdel" aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button>
+    <button class="ib" id="bdone" aria-label="Done"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <nav class="tabbar">
+    <button class="tab" data-v="home"><svg class="i"><use href="#i-home"/></svg>Home</button>
+    <button class="tab" data-v="photos"><svg class="i"><use href="#i-photos"/></svg>Photos</button>
+    <button class="plus tab-add" id="add" aria-label="Add photos"><svg class="i"><use href="#i-plus"/></svg></button>
+    <button class="tab" data-v="albums"><svg class="i"><use href="#i-folder"/></svg>Albums</button>
+    <button class="tab" data-v="notes"><svg class="i"><use href="#i-mail"/></svg>Notes</button>
+  </nav>
+</div>
+
+<div id="viewer" hidden>
+  <div id="vtop"><button id="vclose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="sp"></span>
+    <button id="vinfo" aria-label="Details">✎</button><button id="vheart" aria-label="Heart">♡</button><button id="valb" aria-label="Add to album"><svg class="i"><use href="#i-folder"/></svg></button><button id="vdel" aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div>
+  <button class="arr" id="vprev" style="left:0"><svg class="i"><use href="#i-left"/></svg></button><button class="arr" id="vnext" style="right:0"><svg class="i"><use href="#i-right"/></svg></button>
+  <div id="vbox"></div><p id="vcap" style="position:absolute;left:16px;right:16px;bottom:28px;text-align:center;color:#fff;text-shadow:0 1px 6px #000;pointer-events:none"></p>
+</div>
+<div id="sheet" hidden></div><div id="gal" hidden></div><div id="show" hidden><img alt=""></div>
+<div id="toast" hidden></div>
+<audio id="aud"></audio>
+<input type="file" id="pick" accept="image/*,video/*" multiple hidden>
+<input type="file" id="songpick" accept="audio/*" multiple hidden>
+<input type="file" id="restore" accept=".mochi,application/octet-stream" hidden>
+
+<script src="decor.js"></script>
+<script>
+/* ===== Mochi offline: all data lives in this phone (IndexedDB). The PIN keeps it private. ===== */
+const $ = s => document.querySelector(s), S = localStorage;
+const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let P = [], N = [], AL = [], songs = [], song = null, songStamp = 0;
+let view = 'home', selMode = false, sel = new Set(), vIndex = -1, vMode = 'all', frameTimer = null;
+let waiting = 0, q = '', favF = false, placeF = '', albumF = '', yearF = '', monthF = '';
+const aud = $('#aud');
+
+/* ---------- database ---------- */
+const DB = new Promise((ok, no) => {
+  const r = indexedDB.open('mochi', 2);
+  r.onupgradeneeded = () => ['photos', 'notes', 'albums', 'meta'].forEach(n => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); });
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+const tx = (store, mode, fn) => DB.then(d => new Promise((ok, no) => {
+  const t = d.transaction(store, mode), req = fn(t.objectStore(store));
+  t.oncomplete = () => ok(req && req.result); t.onerror = () => no(t.error);
+}));
+const all = s => tx(s, 'readonly', st => st.getAll());
+const put = (s, v) => tx(s, 'readwrite', st => st.put(v));
+const putAll = (s, list) => tx(s, 'readwrite', st => { for (const v of list) st.put(v); });
+const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
+const clearAll = () => Promise.all(['photos', 'notes', 'albums', 'meta'].map(s => tx(s, 'readwrite', st => st.clear())));
+let TRASH = [];
+async function trash(id) { const p = P.find(x => x.id === id); if (p) { p.deleted = Date.now(); await put('photos', p); } }
+async function load() {
+  const rows = await all('photos'), limit = Date.now() - 30 * 864e5;
+  for (const p of rows) if (p.deleted && p.deleted < limit) await del('photos', p.id);   // gone after 30 days
+  TRASH = rows.filter(p => p.deleted >= limit).sort((a, b) => b.deleted - a.deleted);
+  const every = rows.filter(p => !p.deleted).sort((a, b) => b.date - a.date); P = every.filter(p => !(p.unlock > Date.now())); waiting = every.length - P.length;
+  N = (await all('notes')).sort((a, b) => b.date - a.date);
+  AL = (await all('albums')).sort((a, b) => a.date - b.date);
+  songs = (await all('meta')).filter(m => m.id.startsWith('song')).sort((a, b) => a.date - b.date);
+  song = songs.find(x => x.id === S.songId) || songs[0] || null;
+  if (!song) { aud.removeAttribute('src'); songStamp = 0; }
+  else if (songStamp !== song.id) { aud.src = URL.createObjectURL(song.blob); songStamp = song.id; }
+}
+const urls = new Map();
+const thumbUrl = p => { if (!urls.has(p.id)) urls.set(p.id, URL.createObjectURL(p.thumb || p.blob)); return urls.get(p.id); };
+function toast(m, ms = 2200) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+
+/* ---------- PIN lock ---------- */
+let pin = '', first = '', lmode = 'unlock', fails = 0, until = 0, hiddenAt = 0;
+async function hashPin(p) {
+  const salt = S.salt || (S.salt = Math.random().toString(36).slice(2));
+  if (!(window.crypto && crypto.subtle)) return btoa(salt + p);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function lockScreen(m, cancelable) {
+  lmode = m; pin = ''; first = ''; $('#lm').textContent = ''; aud.pause(); hideSheet();
+  $('#lh').textContent = m === 'unlock' ? 'Welcome back' : 'Hello, you two';
+  $('#lt').textContent = m === 'unlock' ? 'Enter your PIN to open your space.' : 'Choose a 4-digit PIN.';
+  $('#lcancel').hidden = !cancelable; $('#lock').hidden = false; $('#app').hidden = true; $('#viewer').hidden = true; $('#gal').hidden = true; stopShow(); dots();
+}
+const dots = () => document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
+function buildPad() {
+  const pad = $('#pad');
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach(k => {
+    const b = document.createElement('button'); b.textContent = k; b.style.visibility = k ? 'visible' : 'hidden';
+    b.onclick = () => key(k); pad.appendChild(b);
+  });
+}
+async function key(k) {
+  if (k === '⌫') { pin = pin.slice(0, -1); return dots(); }
+  if (Date.now() < until) { $('#lm').textContent = 'Too many tries. Wait ' + Math.ceil((until - Date.now()) / 1000) + 's'; return; }
+  if (pin.length >= 4) return;
+  pin += k; dots(); if (pin.length < 4) return;
+  const entered = pin; pin = ''; setTimeout(dots, 120);
+  if (lmode === 'unlock') {
+    if (await hashPin(entered) === S.pinHash) { fails = 0; openApp(); }
+    else { fails++; $('#lm').textContent = 'Wrong PIN'; if (fails >= 5) { until = Date.now() + 30000; fails = 0; } }
+  } else if (!first) { first = entered; $('#lt').textContent = 'Type it again.'; $('#lm').textContent = ''; }
+  else if (first === entered) { S.pinHash = await hashPin(entered); toast('PIN saved'); openApp(); }
+  else { first = ''; $('#lt').textContent = 'Choose a 4-digit PIN.'; $('#lm').textContent = 'The two PINs did not match'; }
+}
+async function openApp() {
+  $('#lock').hidden = true; $('#app').hidden = false; await load(); go(view);
+  if (S.autoplay === '1' && song) aud.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (S.pinHash && !$('#app').hidden && Date.now() - hiddenAt > 30000) lockScreen('unlock', false);
+});
+$('#lcancel').onclick = () => openApp();
+
+/* ---------- dates ---------- */
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+function together() {
+  if (!S.anniv) return null;
+  const a = new Date(S.anniv + 'T00:00:00'), n = today();
+  let m = (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth(), t = new Date(a);
+  t.setMonth(a.getMonth() + m); if (t > n) { m--; t = new Date(a); t.setMonth(a.getMonth() + m); }
+  const days = Math.floor((n - a) / 864e5);
+  let next = new Date(n.getFullYear(), a.getMonth(), a.getDate()); if (next < n) next = new Date(n.getFullYear() + 1, a.getMonth(), a.getDate());
+  const mile = Math.floor(days / 100) * 100 + 100;
+  const monthday = k => new Date(a.getFullYear(), a.getMonth() + k, Math.min(a.getDate(), new Date(a.getFullYear(), a.getMonth() + k + 1, 0).getDate()));
+  let k = Math.max(1, (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth()); if (monthday(k) < n) k++;
+  const mon = Math.round((monthday(k) - n) / 864e5);
+  return { days, mon, m, d: Math.floor((n - t) / 864e5), ann: Math.round((next - n) / 864e5), mile, mileIn: mile - days,
+    since: a.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) };
+}
+const fmt = ms => new Date(ms).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+
+/* ---------- screens ---------- */
+function go(v) {
+  view = v; endSelect(); clearInterval(frameTimer);
+  document.querySelectorAll('.view').forEach(e => e.hidden = e.id !== 'v-' + v);
+  document.querySelectorAll('nav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ({ home: renderHome, photos: renderPhotos, albums: renderAlbums, notes: renderNotes, settings: renderSettings, places: renderPlaces })[v]();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav [data-v]').forEach(b => b.onclick = () => { if (b.dataset.v === 'photos') { albumF = ''; yearF = ''; monthF = ''; q = ''; favF = false; placeF = ''; } go(b.dataset.v); });
+$('#hset').onclick = () => go('settings');
+
+/* ----- home ----- */
+function memories() {
+  const now = new Date(), by = {};
+  P.forEach(p => { const d = new Date(p.date); if (d.getMonth() === now.getMonth() && d.getFullYear() < now.getFullYear()) (by[d.getFullYear()] = by[d.getFullYear()] || []).push(p); });
+  return Object.keys(by).sort((a, b) => b - a).map(y => ({ yr: +y, ago: now.getFullYear() - y, items: by[y] }));
+}
+function renderHome() {
+  const me = S.me || 'you', her = S.partner || 'your love', t = together(), h = new Date().getHours(), now = new Date();
+  const hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const imgs = P.filter(p => p.type.startsWith('image/'));
+  const thisMonth = imgs.filter(p => { const d = new Date(p.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  $('#brand').textContent = S.title || 'Our story';
+  let html = `<section class="hero"><div class="hero-print">` + (imgs.length
+    ? `<p class="hs-kicker">Photo of the Month</p><div class="frame" id="frame"><div class="print"><div class="print-photo"><img id="fimg" class="hs-img on" alt=""></div><span class="print-cap" id="fcap"></span></div></div><p class="print-note" id="fnote"></p>`
+    : `<div class="print print-empty" onclick="openGallery()"><span class="print-photo"></span><span class="print-cap">Add our first photo</span></div>`)
+    + `</div><div class="hero-copy"><p class="greet">${hi}, ${esc(me)} 💗</p>` + (t
+    ? `<h1 class="display hero-title"><span class="count">${t.days}</span> days of you and <span class="hero-name">${esc(her)}</span></h1><p class="muted hero-sub"><span class="pill">${pl(t.m, 'month')}</span><span class="pill">${pl(t.d, 'day')}</span> since ${t.since}</p>
+      <div class="chips"><div class="chip"><span><strong>${t.mon ? 'Monthsary in ' + pl(t.mon, 'day') : 'Happy monthsary! 💗'}</strong><small>Every month</small></span></div><div class="chip"><span><strong>Anniversary in ${pl(t.ann, 'day')}</strong><small>${t.since.replace(/, \d+$/, '')}</small></span></div><div class="chip"><span><strong>Day ${t.mile} in ${pl(t.mileIn, 'day')}</strong><small>Next milestone</small></span></div></div>`
+    : `<h1 class="display hero-title">${esc(S.title || 'Our story')}</h1><p class="muted hero-sub">Count your days together.</p><button class="btn small" onclick="go('settings')">Set our anniversary</button>`) + `</div></section>`;
+  html += `<div class="card music"><span class="disc" id="disc"></span><div class="mt"><b>${esc(song ? song.title : 'Our song')}</b><span class="mut">${song ? pl(songs.length, 'song') : 'No song yet'}</span></div>${song
+    ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><button class="ib" id="mnext" aria-label="Next song"><svg class="i"><use href="#i-right"/></svg></button><button class="ib" id="mchange" aria-label="Songs"><svg class="i"><use href="#i-music"/></svg></button>`
+    : `<button class="btn small btn-primary main" id="mchange">Choose song</button>`}</div>`;
+  const strip = L => `<div class="strip">${L.map(p => `<button class="strip-item" onclick="openViewer(${P.indexOf(p)})"><img src="${thumbUrl(p)}" alt=""></button>`).join('')}</div>`;
+  if (waiting) html += `<div class="card">🎁 ${pl(waiting, 'surprise')} waiting to open</div>`;
+  const ln = N.find(n => !(n.openOn > Date.now()));
+  if (ln) html += `<div class="card" onclick="go('notes')">💌 ${esc(ln.text.slice(0, 140))}</div>`;
+  const otd = P.filter(p => { const d = new Date(p.date); return d.getMonth() === now.getMonth() && d.getDate() === now.getDate() && d.getFullYear() < now.getFullYear(); });
+  if (otd.length) html += `<section class="block"><h2>On this day</h2>${strip(otd.slice(0, 12))}</section>`;
+  const mem = memories();
+  if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card"><b>${pl(g.ago, 'year')} ago</b><div class="mut">${MONTHS[now.getMonth()]} ${g.yr}</div>
+    <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
+  html += `<section class="block"><div class="block-head"><h2>Latest</h2><button class="btn small" onclick="go('photos')">All photos</button></div>${strip(P.slice(0, 12))}</section>
+    <div class="stats">${[[P.length, 'photos'], [AL.length, 'albums'], [P.filter(p => p.fav).length, 'hearts'], [N.length, 'notes']].map(x => `<a><strong>${x[0]}</strong><span>${x[1]}</span></a>`).join('')}</div>`;
+  const got = letters('inbox');
+  $('#v-home').innerHTML = (got.length ? `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(me)}</b><div class="mut">A letter is waiting</div></div><button class="btn small btn-primary main" id="eopen">Open me</button></div>` : `<div class="card env"><span style="font-size:32px">✍️</span><div style="flex:1;min-width:0"><b>Love letter</b><div class="mut">Write one in Notes</div></div><button class="btn small btn-primary main" id="ewrite">Write</button></div>`) + html;
+  if (got.length) $('#eopen').onclick = () => openLetter();
+  else $('#ewrite').onclick = () => { go('notes'); writeLetter(); };
+  $('#v-home .hero-print').after($('#v-home .music'));
+  $('#mchange').onclick = () => songs.length ? songList() : $('#songpick').click();
+  if (songs.length) $('#mnext').onclick = () => playSong(songs.indexOf(song) + 1);
+  if (song) { $('#mplay').onclick = () => { aud.paused ? aud.play().catch(() => toast('Could not play this song')) : aud.pause(); }; playIcon(); }
+  if (imgs.length) startFrame(thisMonth.length ? thisMonth : imgs);
+}
+/* Letters are kept: "inbox" = received, "mine" = written here. Neither has edit or delete. */
+function letters(k) {
+  if (k === 'inbox' && S.letter) { const l = S.letter; S.removeItem('letter'); addLetter('inbox', { text: l }); }  // keep the old letter
+  return JSON.parse(S.getItem('letters-' + k) || '[]');
+}
+function addLetter(k, l) {
+  const L = JSON.parse(S.getItem('letters-' + k) || '[]');
+  if (!l.text || L.some(x => x.text === l.text && x.from === (l.from || ''))) return;
+  L.unshift({ text: l.text, from: l.from || '', date: l.date || Date.now() });
+  S.setItem('letters-' + k, JSON.stringify(L));
+}
+/* Envelope first: one tap plays our song, opens the flap and lets hearts float up. */
+function openLetter(k = 'inbox', n = 0) {
+  if (!letters(k)[n] || $('#env')) return;
+  const e = document.createElement('button'); e.id = 'env';
+  e.innerHTML = '<span class="envbox"><i class="flap"></i><b>💗</b></span><span>Tap to open</span>';
+  e.onclick = () => {
+    if (e.classList.contains('open')) return;
+    if (songs.length && aud.paused) aud.play().catch(() => {});
+    e.classList.add('open');
+    for (let i = 0; i < 18; i++) { const h = document.createElement('em'); h.textContent = i % 3 ? '💗' : '💕'; h.style.left = Math.random() * 92 + '%'; h.style.animationDelay = Math.random() * .5 + 's'; e.append(h); }
+    setTimeout(() => { e.remove(); showLetter(k, n); }, 1700);
+  };
+  document.body.append(e);
+}
+function showLetter(k, n) {
+  const l = letters(k)[n]; if (!l) return;
+  showSheet(`<div class="paper"><div class="lseal">💌</div><p class="ptext">${esc(l.text)}</p><p class="psign">${l.from ? 'Love, ' + esc(l.from) + ' 💗' : '💗'}</p><small>${fmt(l.date)}</small></div><div class="row"><button class="btn btn-primary main" id="lclose">Close</button>${k === 'mine' ? '<button class="btn" id="lfile">Send (save file)</button>' : ''}<button class="btn bad" id="ldel">Delete</button></div>`,
+    () => { $('#lclose').onclick = hideSheet; if (k === 'mine') $('#lfile').onclick = () => exportLetter(l);
+      $('#ldel').onclick = () => { if (!confirm('Delete this letter?')) return; const L = letters(k); L.splice(n, 1); S.setItem('letters-' + k, JSON.stringify(L)); hideSheet(); view === 'home' ? renderHome() : renderNotes(); }; });
+}
+function writeLetter() {
+  showSheet(`<div class="paper"><div class="lseal">✍️</div><textarea id="ltxt" placeholder="Dear langga..."></textarea><input id="lfrom" placeholder="Love, (your name)" value="${esc(S.me || '')}"></div><div class="row"><button class="btn btn-primary main" id="lsave">Keep letter</button><button class="btn" id="lno">Cancel</button></div>`, () => {
+    $('#lno').onclick = hideSheet;
+    $('#lsave').onclick = () => {
+      const text = $('#ltxt').value.trim(); if (!text) return toast('Write something first');
+      addLetter('mine', { text, from: $('#lfrom').value.trim() }); hideSheet(); renderNotes();
+    };
+  });
+}
+function lettersHtml() {
+  const list = (k, title, empty) => `<h2>${title}</h2>` + (letters(k).map((l, n) => `<button class="lrow" onclick="openLetter('${k}',${n})"><span>💌</span><b>${esc(l.text.slice(0, 40))}</b><small>${fmt(l.date)}</small></button>`).join('') || `<p class="mut">${empty}</p>`);
+  return `<div class="card"><button class="btn btn-primary main" style="width:100%" onclick="writeLetter()">✍️ Write a love letter</button>${list('mine', 'My letters', 'Nothing written yet.')}${list('inbox', 'For you', 'No letter received yet.')}</div>`;
+}
+function playIcon() { const u = document.querySelector('#mplay use'); if (u) u.setAttribute('href', aud.paused ? '#i-play' : '#i-pause'); $('#disc')?.classList.toggle('spin', !aud.paused); }
+aud.addEventListener('play', playIcon); aud.addEventListener('pause', playIcon);
+function startFrame(imgs) {
+  const f = $('#frame'); let i = Math.floor(Math.random() * imgs.length);
+  decorHome();
+  const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fnote').textContent = (p.caption ? p.caption + ' · ' : '') + fmt(p.date); $('#fcap').textContent = new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); i++; };
+  show(); if (imgs.length > 1) frameTimer = setInterval(show, 6000);
+}
+$('#songpick').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  let ok = 0;
+  for (const [i, f] of files.entries()) {
+    try {
+      toast('Saving song ' + (i + 1) + ' of ' + files.length + '...', 30000);
+      const type = f.type || 'audio/mpeg', blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;
+      await put('meta', { id: 'song-' + Date.now() + '-' + i, title: f.name.replace(/\.[^.]+$/, ''), type, blob, date: Date.now() + i }); ok++;
+    } catch (err) { }
+  }
+  await load(); toast('Saved ' + pl(ok, 'song')); hideSheet(); go('home');
+};
+async function playSong(i) {
+  if (!songs.length) return;
+  S.songId = songs[(i + songs.length) % songs.length].id; songStamp = 0; await load();
+  if (view === 'home') renderHome();
+  aud.play().catch(() => toast('Could not play this song'));
+}
+aud.addEventListener('ended', () => playSong(songs.indexOf(song) + 1));
+function songList() {
+  showSheet(`<h2>Our songs</h2>${songs.map((x, i) => `<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button class="sitem" style="margin:0;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" data-play="${i}">${x === song ? '♪ ' : ''}${esc(x.title)}</button><button class="ib bad" data-rm="${i}" aria-label="Remove song">✕</button></div>`).join('')}<button class="btn btn-primary main" id="sadd">+ Add songs</button>`, () => {
+    $('#sadd').onclick = () => $('#songpick').click();
+    document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { hideSheet(); playSong(+b.dataset.play); });
+    document.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
+      const x = songs[+b.dataset.rm]; if (!confirm('Remove "' + x.title + '"?')) return;
+      if (x === song) aud.pause();
+      await del('meta', x.id); songStamp = 0; await load(); renderHome(); songs.length ? songList() : hideSheet();
+    });
+  });
+}
+
+/* ----- photos ----- */
+function vis() {
+  return P.filter(p => (!favF || p.fav) && (!placeF || p.place === placeF) && (!q || [p.caption, p.place, p.name, fmt(p.date)].join(' ').toLowerCase().includes(q.toLowerCase())) && (!albumF || (p.albums || []).includes(albumF)) &&
+    (!yearF || new Date(p.date).getFullYear() == yearF) && (monthF === '' || new Date(p.date).getMonth() == monthF));
+}
+function renderPhotos() {
+  const L = vis(), al = AL.find(a => a.id === albumF), years = [...new Set(P.map(p => new Date(p.date).getFullYear()))].sort((a, b) => b - a);
+  let html = `<div class="head"><h1>${al ? esc(al.name) : 'Photos'}</h1><div class="mut">${pl(L.length, 'item')}</div></div>
+    <input id="fq" type="search" placeholder="Search captions, places, dates" value="${esc(q)}">
+    <div class="filters"><button class="btn small" id="ffav">${favF ? '♥ Hearted' : '♡ Hearted'}</button>${placeF ? `<button class="btn small" id="fpl">📍 ${esc(placeF)} ✕</button>` : ''}<select id="fy"><option value="">All years</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select>
+    <select id="fm"><option value="">Any month</option>${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select></div>
+    <div class="tools"><button class="btn small" id="selbtn">Select</button><button class="btn small main" id="addbtn">+ Add</button></div>`;
+  if (al) html += `<div class="row" style="margin-top:10px"><button class="btn small" id="aclear">All photos</button><button class="btn small" id="aren">Rename</button><button class="btn small bad" id="adel">Delete album</button></div>`;
+  if (!L.length) html += `<div class="card" style="margin-top:16px;text-align:center">${P.length ? 'Nothing here.' : 'No photos yet.<br>Tap <b>+ Add</b> to choose photos or videos from your phone.'}</div>`;
+  let last = '';
+  L.forEach(p => {
+    const m = new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (m !== last) { html += (last ? '</div>' : '') + `<div class="mon">${m}</div><div class="grid">`; last = m; }
+    html += `<button class="tile${sel.has(p.id) ? ' on' : ''}" data-id="${p.id}"><img src="${thumbUrl(p)}" alt="">${p.fav ? '<span class="f">♥</span>' : ''}${p.type.startsWith('video/') ? '<span class="v">▶ video</span>' : ''}<span class="c">✓</span></button>`;
+  });
+  $('#v-photos').innerHTML = html + (last ? '</div>' : '');
+  $('#v-photos').classList.toggle('sel', selMode);
+  $('#fq').onchange = e => { q = e.target.value.trim(); renderPhotos(); };
+  $('#ffav').onclick = () => { favF = !favF; renderPhotos(); };
+  if (placeF) $('#fpl').onclick = () => { placeF = ''; renderPhotos(); };
+  $('#fy').value = yearF; $('#fm').value = monthF;
+  $('#fy').onchange = e => { yearF = e.target.value; renderPhotos(); };
+  $('#fm').onchange = e => { monthF = e.target.value; renderPhotos(); };
+  $('#selbtn').onclick = () => { selMode ? endSelect() : startSelect(); };
+  $('#addbtn').onclick = () => openGallery();
+  if (al) {
+    $('#aclear').onclick = () => { albumF = ''; renderPhotos(); };
+    $('#aren').onclick = () => askText('Rename album', al.name, async n => { al.name = n; await put('albums', al); renderPhotos(); });
+    $('#adel').onclick = async () => {
+      if (!confirm('Delete the album "' + al.name + '"? The photos stay on the phone.')) return;
+      await del('albums', al.id); for (const p of P) if ((p.albums || []).includes(al.id)) { p.albums = p.albums.filter(x => x !== al.id); await put('photos', p); }
+      albumF = ''; await load(); go('albums');
+    };
+  }
+  document.querySelectorAll('#v-photos .tile').forEach(t => {
+    const id = t.dataset.id;
+    let timer, held = false, x = 0, y = 0;
+    const stop = () => clearTimeout(timer);
+    t.onpointerdown = e => {
+      stop(); held = false; x = e.clientX; y = e.clientY;
+      timer = setTimeout(() => {          // long press: start selecting
+        held = true;
+        if (!selMode) startSelect();
+        sel.add(id); t.classList.add('on'); barUpdate();
+      }, 450);
+    };
+    t.onpointermove = e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); };  // scrolling
+    t.onpointerup = t.onpointercancel = t.onpointerleave = stop;
+    t.oncontextmenu = e => e.preventDefault();
+    t.onclick = () => {
+      if (held) { held = false; return; }  // the tap that ends a long press
+      if (!selMode) return openViewer(vis().findIndex(p => p.id === id), 'vis');
+      sel.has(id) ? sel.delete(id) : sel.add(id); t.classList.toggle('on'); barUpdate();
+    };
+  });
+}
+function startSelect() { selMode = true; $('#v-photos').classList.add('sel'); $('#bar').hidden = false; $('#brem').hidden = !albumF; $('#balb').hidden = !!albumF; barUpdate(); }
+function endSelect() { selMode = false; sel.clear(); $('#bar').hidden = true; $('#v-photos').classList.remove('sel'); document.querySelectorAll('.tile.on').forEach(t => t.classList.remove('on')); }
+function barUpdate() { const n = vis().length; $('#bcount').textContent = sel.size + ' selected'; $('#ball').textContent = n && sel.size === n ? 'None' : 'All'; }
+$('#ball').onclick = () => { const L = vis(); sel.size === L.length ? sel.clear() : L.forEach(p => sel.add(p.id)); renderPhotos(); barUpdate(); };
+$('#bdone').onclick = endSelect;
+/* Save one change to each photo in list, then close select mode. */
+async function updateSelected(list, change, msg) {
+  for (const p of list) change(p);
+  await putAll('photos', list);
+  hideSheet(); endSelect(); await load(); renderPhotos(); toast(msg);
+}
+$('#bdate').onclick = () => {
+  if (!sel.size) return toast('Pick some photos first');
+  const list = P.filter(p => sel.has(p.id)), first = new Date(list[0].date);
+  const ys = new Set(Array.from({ length: 41 }, (_, i) => new Date().getFullYear() - i));
+  list.forEach(p => ys.add(new Date(p.date).getFullYear()));
+  const years = [...ys].sort((a, b) => b - a);
+  showSheet(`<h2>Change date</h2><p class="mut">${pl(sel.size, 'item')} selected. Pick a new month or year. The day stays the same unless you fill it in.</p>
+    <label>Month</label><select id="dm">${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select>
+    <label>Year</label><select id="dy">${years.map(y => `<option>${y}</option>`).join('')}</select>
+    <label>Day (optional)</label><input id="dd" type="number" min="1" max="31" inputmode="numeric" placeholder="Keep the day of each photo">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="dsave">Save</button><button class="btn" id="dno">Cancel</button></div>`, () => {
+    $('#dm').value = first.getMonth(); $('#dy').value = first.getFullYear();
+    $('#dno').onclick = hideSheet;
+    $('#dsave').onclick = async () => {
+      const m = +$('#dm').value, y = +$('#dy').value, day = parseInt($('#dd').value, 10);
+      const last = new Date(y, m + 1, 0).getDate();
+      await updateSelected(list, p => {
+        const dd = Math.max(1, Math.min(day >= 1 ? day : new Date(p.date).getDate(), last));
+        p.date = new Date(y, m, dd, 12).getTime();
+      }, 'Date changed for ' + pl(list.length, 'item'));
+    };
+  });
+};
+$('#bcap').onclick = () => {
+  if (!sel.size) return toast('Pick some photos first');
+  const list = P.filter(p => sel.has(p.id));
+  showSheet(`<h2>Change caption</h2><p class="mut">${pl(sel.size, 'item')} selected. The new caption replaces the old caption of each photo. Leave it empty to remove captions.</p>
+    <label>Caption</label><input id="cstxt" maxlength="120" placeholder="Write a caption">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="csave">Save</button><button class="btn" id="cno">Cancel</button></div>`, () => {
+    $('#cno').onclick = hideSheet;
+    $('#csave').onclick = async () => {
+      const v = $('#cstxt').value.trim();
+      await updateSelected(list, p => { p.caption = v; }, 'Caption changed for ' + pl(list.length, 'item'));
+    };
+  });
+};
+$('#bpl').onclick = () => {
+  if (!sel.size) return toast('Pick some photos first');
+  const list = P.filter(p => sel.has(p.id));
+  showSheet(`<h2>Change place</h2><p class="mut">${pl(sel.size, 'item')} selected. The new place replaces the old place of each photo. Leave it empty to remove places.</p>
+    <label>Place</label><input id="pstxt" maxlength="80" placeholder="Where was this?">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="psave">Save</button><button class="btn" id="pno">Cancel</button></div>`, () => {
+    $('#pno').onclick = hideSheet;
+    $('#psave').onclick = async () => {
+      const v = $('#pstxt').value.trim();
+      await updateSelected(list, p => { p.place = v; }, 'Place changed for ' + pl(list.length, 'item'));
+    };
+  });
+};
+$('#bheart').onclick = async () => { for (const p of P) if (sel.has(p.id)) { p.fav = true; await put('photos', p); } toast('Hearted ♥'); endSelect(); renderPhotos(); };
+$('#balb').onclick = () => { if (!sel.size) return toast('Pick some photos first'); pickAlbum(async id => { await addToAlbum([...sel], id); toast('Added to the album'); endSelect(); await load(); renderPhotos(); }); };
+$('#brem').onclick = async () => {
+  for (const p of P) if (sel.has(p.id)) { p.albums = (p.albums || []).filter(x => x !== albumF); await put('photos', p); }
+  toast('Removed from the album'); endSelect(); await load(); renderPhotos();
+};
+function openTrash() {
+  const left = p => pl(Math.max(1, Math.ceil((p.deleted + 30 * 864e5 - Date.now()) / 864e5)), 'day');
+  showSheet(`<h2>Recently Deleted</h2>${TRASH.length ? `<p class="mut">Restore brings a photo back.</p>` + TRASH.map(p => `<div class="row" style="margin-bottom:8px"><img src="${thumbUrl(p)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px"><small class="mut">${left(p)} left</small><span class="sp"></span><button class="btn small" data-back="${p.id}">Restore</button><button class="btn small bad" data-gone="${p.id}">Delete</button></div>`).join('') : '<p class="mut">Nothing here.</p>'}`);
+  const done = async () => { await load(); go('settings'); openTrash(); };
+  document.querySelectorAll('#sheet [data-back]').forEach(b => b.onclick = async () => { const p = TRASH.find(x => x.id === b.dataset.back); delete p.deleted; await put('photos', p); await done(); });
+  document.querySelectorAll('#sheet [data-gone]').forEach(b => b.onclick = async () => { if (!confirm('Delete forever?')) return; const id = b.dataset.gone; await del('photos', id); if (urls.has(id)) URL.revokeObjectURL(urls.get(id)); urls.delete(id); await done(); });
+}
+$('#bdel').onclick = async () => {
+  if (!sel.size || !confirm('Move ' + sel.size + ' item(s) to Recently Deleted?')) return;
+  for (const id of [...sel]) await trash(id);
+  await load(); endSelect(); renderPhotos();
+};
+
+/* ----- albums ----- */
+const newAlbum = async name => { const a = { id: 'a' + Date.now(), name, date: Date.now() }; await put('albums', a); AL.push(a); return a; };
+async function addToAlbum(ids, albumId) {
+  for (const p of P) if (ids.includes(p.id)) { p.albums = [...new Set([...(p.albums || []), albumId])]; await put('photos', p); }
+}
+function renderAlbums() {
+  $('#v-albums').innerHTML = `<div class="head"><h1>Albums</h1><div class="mut">${pl(AL.length, 'album')}</div></div>
+    <div class="row"><button class="btn btn-primary main small" id="anew">+ New album</button></div>
+    <div class="agrid">${AL.map(a => { const ph = P.filter(p => (p.albums || []).includes(a.id));
+      return `<button class="acard" data-a="${a.id}"><div class="acov">${ph[0] ? `<img src="${thumbUrl(ph[0])}" alt="">` : '♥'}</div><b>${esc(a.name)}</b><span class="mut">${pl(ph.length, 'item')}</span></button>`; }).join('')}</div>
+    ${AL.length ? '' : '<div class="card mut" style="margin-top:14px">No albums yet. Make one, then add photos with Select.</div>'}`;
+  $('#anew').onclick = () => askText('New album', '', async n => { await newAlbum(n); renderAlbums(); });
+  document.querySelectorAll('.acard').forEach(c => c.onclick = () => { albumF = c.dataset.a; yearF = ''; monthF = ''; go('photos'); });
+}
+function showSheet(html, bind) { $('#sheet').innerHTML = `<div class="sbox">${html}</div>`; $('#sheet').hidden = false; if (bind) bind(); }
+function hideSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') hideSheet(); };
+function askText(title, val, ok) {
+  showSheet(`<h2>${title}</h2><input id="stxt" value="${esc(val)}" maxlength="40" placeholder="Name"><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="sok">Save</button><button class="btn" id="sno">Cancel</button></div>`, () => {
+    $('#stxt').focus(); $('#sno').onclick = hideSheet;
+    $('#sok').onclick = () => { const v = $('#stxt').value.trim(); if (!v) return; hideSheet(); ok(v); };
+  });
+}
+function pickAlbum(ok) {
+  showSheet(`<h2>Add to album</h2>${AL.map(a => `<button class="sitem" data-a="${a.id}">${esc(a.name)}</button>`).join('')}<button class="sitem" id="snew">+ New album</button><button class="btn" id="sno">Cancel</button>`, () => {
+    document.querySelectorAll('#sheet [data-a]').forEach(b => b.onclick = () => { hideSheet(); ok(b.dataset.a); });
+    $('#snew').onclick = () => askText('New album', '', async n => { const a = await newAlbum(n); ok(a.id); });
+    $('#sno').onclick = hideSheet;
+  });
+}
+
+/* ---------- adding photos ---------- */
+$('#add').onclick = () => openGallery();
+function scaled(src, w, h) {
+  const k = Math.min(1, 420 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .8));
+}
+function makeThumb(file) {
+  if (file.type.startsWith('image/'))   /* decode a small copy only, so big photos do not fill the memory */
+    return createImageBitmap(file, { resizeWidth: 420, resizeQuality: 'medium' }).catch(() => createImageBitmap(file)).then(b => scaled(b, b.width, b.height)).catch(() => null);
+  return new Promise(res => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file);
+    v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+    v.onseeked = async () => { const b = await scaled(v, v.videoWidth, v.videoHeight); URL.revokeObjectURL(v.src); res(b); };
+    v.onerror = () => res(null); setTimeout(() => res(null), 8000);
+  });
+}
+$('#pick').onchange = e => { const l = [...e.target.files]; e.target.value = ''; addFiles(l.map(f => async () => f)); };
+function addFiles(files) {
+  if (!files.length) return;
+  const todayIso = new Date().toLocaleDateString('en-CA');
+  showSheet(`<h2>Add ${pl(files.length, 'item')}</h2><label>Date</label><input type="date" id="ud" value="${todayIso}"><label class="row chk" style="margin-top:8px"><input type="checkbox" id="ukeep"> Use the original date of each photo</label><label>Place (optional)</label><input id="up" maxlength="80" placeholder="Where was this?"><label>Caption (optional)</label><input id="uc" maxlength="120" placeholder="Write a caption"><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="uok">Save</button><button class="btn" id="uno">Cancel</button></div>`, () => {
+    $('#uno').onclick = hideSheet;
+    const keep = $('#ukeep'), ud = $('#ud'); keep.onchange = () => { ud.disabled = keep.checked; };
+    $('#uok').onclick = () => {
+      const place = $('#up').value.trim(), cap = $('#uc').value.trim(), dv = ud.value;
+      const when = keep.checked || !dv ? null : new Date(dv + 'T12:00:00').getTime();
+      hideSheet(); saveFiles(files, when, cap, place);
+    };
+  });
+}
+async function saveFiles(files, when, caption, place) {
+  let ok = 0, problem = '';
+  for (let i = 0; i < files.length; i++) {
+    toast('Saving ' + (i + 1) + ' of ' + files.length + '...', 60000);
+    try {
+      const f = await files[i]();
+      const type = f.type || (/\.(mp4|mov|webm|3gp|mkv)$/i.test(f.name) ? 'video/mp4' : 'image/jpeg');
+      /* inside the Android app, a plain copy of the file saves reliably (the picked file is only a link to the gallery) */
+      const blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;   /* big videos are kept as they are, to save memory */
+      const thumb = await makeThumb(blob).catch(() => null);
+      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, caption, place, date: when || f.lastModified || Date.now(), fav: false, albums: view === 'photos' && albumF ? [albumF] : [] });
+      ok++;
+    } catch (err) { problem = (err && (err.message || err.name)) || 'unknown error'; }
+  }
+  try { await load(); } catch (err) { problem = problem || 'could not read the saved photos'; }
+  toast(problem ? 'Saved ' + ok + ' of ' + files.length + '. Problem: ' + problem : 'Saved ' + ok + ' item(s)', problem ? 10000 : 2200);
+  go(view === 'photos' || view === 'home' || view === 'albums' ? view : 'photos');
+};
+
+let G = [], gs = new Set(), gmax = 300;
+function openGallery() {
+  if (!(window.Android && Android.galleryList)) return $('#pick').click();
+  if (!Android.galleryAllowed()) return Android.askGallery();
+  G = JSON.parse(Android.galleryList()); gs.clear(); gmax = 300; $('#gal').hidden = false; drawGallery();
+}
+window.openGallery = openGallery;
+function drawGallery() {
+  const top = $('#glist') ? $('#glist').scrollTop : 0;
+  $('#gal').innerHTML = `<div class="row"><button class="btn small" id="gx">Cancel</button><span class="sp"></span><button class="btn small" id="gall">Select all</button><button class="btn small btn-primary main" id="gok">Add (<span id="gn">${gs.size}</span>)</button></div>
+    <div class="grid" id="glist">${G.slice(0, gmax).map((g, i) => `<button class="tile${gs.has(i) ? ' on' : ''}" data-i="${i}"><img loading="lazy" src="/g/t/${g.k}" alt="">${g.k[0] === 'v' ? '<span class="v">▶</span>' : ''}<span class="c">✓</span></button>`).join('') || '<p>No photos found.</p>'}${G.length > gmax ? '<button class="btn" id="gmore">Show more</button>' : ''}</div>`;
+  $('#glist').scrollTop = top;
+  $('#gx').onclick = () => $('#gal').hidden = true;
+  $('#gall').onclick = () => { G.slice(0, gmax).forEach((g, i) => gs.add(i)); drawGallery(); };
+  if ($('#gmore')) $('#gmore').onclick = () => { gmax += 300; drawGallery(); };
+  $('#gal').querySelectorAll('[data-i]').forEach(t => t.onclick = () => { const i = +t.dataset.i; gs.has(i) ? gs.delete(i) : gs.add(i); t.classList.toggle('on'); $('#gn').textContent = gs.size; });
+  $('#gok').onclick = () => { $('#gal').hidden = true; addFiles([...gs].map(i => async () => { const g = G[i], r = await fetch('/g/f/' + g.k); if (!r.ok) throw Error('could not read ' + g.n); return new File([await r.blob()], g.n, { type: g.m, lastModified: g.d }); })); };
+}
+
+/* ---------- details, places, slideshow ---------- */
+$('#vinfo').onclick = () => {
+  const p = vList()[vIndex];
+  showSheet(`<h2>Details</h2><label>Caption</label><input id="ic" value="${esc(p.caption || '')}"><label>Place</label><input id="ip" value="${esc(p.place || '')}"><label>Date</label><input type="date" id="id" value="${new Date(p.date).toLocaleDateString('en-CA')}"><label>Surprise: hide until (optional)</label><input type="datetime-local" id="iu"><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="isave">Save</button></div>`);
+  $('#isave').onclick = async () => {
+    p.caption = $('#ic').value.trim(); p.place = $('#ip').value.trim();
+    if ($('#id').value) p.date = new Date($('#id').value + 'T12:00:00').getTime();
+    p.unlock = $('#iu').value ? new Date($('#iu').value).getTime() : 0;
+    await put('photos', p); hideSheet(); await load(); closeViewer(); toast('Saved');
+  };
+};
+function renderPlaces() {
+  const names = [...new Set(P.map(p => p.place).filter(Boolean))].sort();
+  $('#v-places').innerHTML = `<div class="head"><h1>Places</h1></div>${names.map((n, i) => `<button class="sitem" data-p="${i}">📍 ${esc(n)} (${P.filter(p => p.place === n).length})</button>`).join('') || '<div class="card">Open a photo, tap ✎ and add a place.</div>'}`;
+  $('#v-places').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { placeF = names[b.dataset.p]; albumF = yearF = monthF = q = ''; favF = false; go('photos'); });
+}
+let showT, showU;
+$('#hplaces').onclick = () => go('places');
+$('#hshow').onclick = () => {
+  const L = P.filter(p => p.type.startsWith('image/')).sort(() => Math.random() - .5); if (!L.length) return toast('Add photos first');
+  let i = 0; const next = () => { URL.revokeObjectURL(showU); showU = URL.createObjectURL(L[i++ % L.length].blob); $('#show img').src = showU; };
+  next(); showT = setInterval(next, 4000); $('#show').hidden = false; if (song) aud.play().catch(() => {});
+};
+const stopShow = () => { clearInterval(showT); $('#show').hidden = true; aud.pause(); };
+$('#show').onclick = stopShow;
+$('#viewer').addEventListener('dblclick', async () => { const p = vList()[vIndex]; p.fav = true; await put('photos', p); $('#vheart').textContent = '♥'; });
+
+/* ---------- viewer ---------- */
+let vUrl = null;
+const vList = () => vMode === 'vis' ? vis() : P;
+function openViewer(i, mode) {
+  vMode = mode || 'all'; const L = vList(); if (!L.length) return;
+  vIndex = (i + L.length) % L.length; const p = L[vIndex];
+  if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(p.blob);
+  $('#vbox').innerHTML = p.type.startsWith('video/') ? `<video src="${vUrl}" controls playsinline autoplay></video>` : `<img src="${vUrl}" alt="">`;
+  $('#vcap').textContent = p.caption || ''; $('#vheart').textContent = p.fav ? '♥' : '♡'; $('#viewer').hidden = false;
+}
+const closeViewer = () => { $('#viewer').hidden = true; $('#vbox').innerHTML = ''; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; if (view === 'photos') renderPhotos(); else if (view === 'home') renderHome(); };
+$('#vclose').onclick = closeViewer;
+$('#vprev').onclick = () => openViewer(vIndex - 1, vMode); $('#vnext').onclick = () => openViewer(vIndex + 1, vMode);
+$('#vheart').onclick = async () => { const p = vList()[vIndex]; p.fav = !p.fav; await put('photos', p); $('#vheart').textContent = p.fav ? '♥' : '♡'; };
+$('#valb').onclick = () => { const p = vList()[vIndex]; pickAlbum(async id => { await addToAlbum([p.id], id); toast('Added to the album'); await load(); }); };
+$('#vdel').onclick = async () => {
+  const p = vList()[vIndex]; if (!confirm('Move this to Recently Deleted?')) return;
+  await trash(p.id); await load();
+  if (!vList().length) closeViewer(); else openViewer(Math.min(vIndex, vList().length - 1), vMode);
+};
+let tx0 = 0;
+$('#viewer').addEventListener('touchstart', e => tx0 = e.touches[0].clientX, { passive: true });
+$('#viewer').addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx0; if (Math.abs(d) > 70) openViewer(vIndex + (d < 0 ? 1 : -1), vMode); }, { passive: true });
+
+/* ---------- notes ---------- */
+function renderNotes() {
+  const now = Date.now();
+  $('#v-notes').innerHTML = `<div class="head"><h1>Notes</h1><div class="mut">Little love letters</div></div>${lettersHtml()}<div class="card"><label style="margin-top:0">Write a note</label>
+    <textarea id="nt" placeholder="Something sweet..."></textarea>
+    <label>Keep it sealed until (optional)</label><input type="date" id="nd">
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="nsave">Save note</button></div></div>
+    <div class="card">${N.length ? N.map(n => `<div class="note">${n.openOn && n.openOn > now ? `<div>🔒 Sealed until ${fmt(n.openOn)}</div>` : `<div class="t">${esc(n.text)}</div>`}
+      <div class="row mut"><span>${fmt(n.date)}</span><span class="sp"></span><button class="btn small bad" data-d="${n.id}">Delete</button></div></div>`).join('') : '<span class="mut">No notes yet.</span>'}</div>`;
+  $('#nsave').onclick = async () => {
+    const text = $('#nt').value.trim(); if (!text) return toast('Write something first');
+    const d = $('#nd').value; await put('notes', { id: String(Date.now()), text, date: Date.now(), openOn: d ? new Date(d + 'T00:00:00').getTime() : 0 });
+    await load(); renderNotes(); toast('Note saved');
+  };
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { if (confirm('Delete this note?')) { await del('notes', b.dataset.d); await load(); renderNotes(); } });
+}
+
+/* ---------- settings + backup ---------- */
+function renderSettings() {
+  $('#v-settings').innerHTML = `<div class="head"><h1>Settings</h1><div class="mut">Make it yours</div></div>
+    <div class="card"><h2>About us</h2>
+      <label>Name of our space</label><input id="s-title" placeholder="Our story" value="${esc(S.title || '')}">
+      <label>My name</label><input id="s-me" value="${esc(S.me || '')}">
+      <label>Partner name</label><input id="s-partner" value="${esc(S.partner || '')}">
+      <label>Anniversary (the day you started)</label><input type="date" id="s-anniv" value="${esc(S.anniv || '')}">
+      <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="s-save">Save</button></div></div>
+    <div class="card"><h2>Look and music</h2><label style="margin-top:0">Color</label><input type="range" id="s-hue" min="0" max="360" value="${+S.hue || 340}">
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="s-night" ${S.night === '1' ? 'checked' : ''}> Night mode</label>
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="s-auto" ${S.autoplay === '1' ? 'checked' : ''}> Play our song when the app opens</label></div>
+    <div class="card"><h2>Privacy</h2><div class="row"><button class="btn" id="s-pin">Change PIN</button><button class="btn" id="s-lock">Lock now</button></div>
+      <p class="mut" style="margin-top:8px">The app locks by itself after 30 seconds away. If you forget the PIN, the only way in is to erase the app data.</p></div>
+    <div class="card"><h2>Backup</h2><p class="mut">Everything is stored only on this phone. Save a backup file now and then, and keep it somewhere safe (or send it to your partner so they can restore it on their phone).</p>
+      <div class="row" style="margin-top:10px"><button class="btn btn-primary main" id="s-export">Save backup</button><button class="btn" id="s-import">Restore backup</button></div></div>
+    <div class="card"><h2>Recently Deleted</h2><p class="mut">Deleted photos stay here for 30 days.</p><button class="btn" onclick="openTrash()">Open (${TRASH.length})</button></div>
+    <div class="card"><h2>Erase</h2><button class="btn bad" id="s-erase">Erase everything on this phone</button></div>`;
+  $('#s-save').onclick = () => { S.title = $('#s-title').value.trim(); S.me = $('#s-me').value.trim(); S.partner = $('#s-partner').value.trim(); S.anniv = $('#s-anniv').value; toast('Saved'); };
+  $('#s-hue').oninput = e => { S.hue = e.target.value; look(); };
+  $('#s-night').onchange = e => { S.night = e.target.checked ? '1' : '0'; look(); };
+  $('#s-auto').onchange = e => { S.autoplay = e.target.checked ? '1' : '0'; };
+  $('#s-pin').onclick = () => lockScreen('create', true);
+  $('#s-lock').onclick = () => lockScreen('unlock', false);
+  $('#s-export').onclick = () => backupSheet(null); $('#s-import').onclick = () => $('#restore').click();
+  $('#s-erase').onclick = async () => {
+    if (!confirm('Erase all photos, notes and your PIN from this phone? This cannot be undone.')) return;
+    await clearAll(); S.clear(); location.reload();
+  };
+}
+async function saveFile(blob, name) {
+  if (window.Android && Android.begin) {                       /* inside the Android app: stream the file to Downloads */
+    Android.begin(name);
+    for (let o = 0; o < blob.size; o += 786432) {
+      const b64 = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(blob.slice(o, o + 786432)); });
+      Android.chunk(b64);
+    }
+    return Android.end();
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return 'ok';
+}
+async function exportLetter(l) {
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, letter: l.text, from: l.from, date: l.date, photos: [], songs: [] }));
+  const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head], { type: 'application/octet-stream' });
+  const name = 'mochi-letter-' + new Date().toISOString().slice(0, 10) + '.mochi';
+  const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Letter saved: ' + name, 4500);
+}
+/* Choose what goes into the backup file. pickPhotos: null = all photos, or a Set of photo ids. */
+function backupSheet(pickPhotos) {
+  const chosen = pickPhotos || null, nPh = chosen ? chosen.size : P.length;
+  showSheet(`<h2>Save backup</h2><p class="mut">Choose what to put in the backup file.</p>
+    <label class="row chk"><input type="checkbox" id="bk-photos" ${nPh ? 'checked' : ''}> <span>Photos and videos <span class="mut">(${nPh} of ${P.length})</span></span></label>
+    <div class="row" style="margin:4px 0 10px"><button class="btn small" id="bk-choose">Choose photos</button>${chosen ? '<button class="btn small" id="bk-allphotos">All photos</button>' : ''}</div>
+    <label class="row chk"><input type="checkbox" id="bk-alb" checked> <span>Albums <span class="mut">(${AL.length})</span></span></label>
+    <label class="row chk"><input type="checkbox" id="bk-notes" checked> <span>Notes <span class="mut">(${N.length})</span></span></label>
+    <label class="row chk"><input type="checkbox" id="bk-songs" checked> <span>Songs <span class="mut">(${songs.length})</span></span></label>
+    <label class="row chk"><input type="checkbox" id="bk-info" checked> <span>Names, anniversary and letter</span></label>
+    <div class="row" style="margin-top:14px"><button class="btn btn-primary main" id="bk-save">Save backup</button><button class="btn" id="bk-cancel">Cancel</button></div>`, () => {
+    $('#bk-cancel').onclick = hideSheet;
+    if ($('#bk-allphotos')) $('#bk-allphotos').onclick = () => backupSheet(null);
+    $('#bk-choose').onclick = () => backupPhotoPicker(new Set(chosen || P.map(p => p.id)));
+    $('#bk-save').onclick = () => {
+      const opts = { photos: $('#bk-photos').checked ? (chosen && new Set(chosen)) : new Set(), albums: $('#bk-alb').checked, notes: $('#bk-notes').checked, songs: $('#bk-songs').checked, info: $('#bk-info').checked };
+      if (opts.photos && !opts.photos.size && !opts.albums && !opts.notes && !opts.songs && !opts.info) return toast('Tick something to save first');
+      hideSheet(); exportBackup(opts);
+    };
+  });
+}
+function backupPhotoPicker(chosen) {
+  const set = new Set(chosen);
+  showSheet(`<h2>Choose photos</h2><p class="mut">Tap photos to include them. <b id="bp-n">${set.size}</b> chosen.</p>
+    <div class="row" style="margin-bottom:6px"><button class="btn small" id="bp-all">All</button><button class="btn small" id="bp-none">None</button></div>
+    <div class="pick">${P.map(p => `<button class="tile${set.has(p.id) ? ' on' : ''}" data-bp="${p.id}"><img src="${thumbUrl(p)}" alt="">${p.type.startsWith('video/') ? '<span class="v">▶</span>' : ''}<span class="c">✓</span></button>`).join('') || '<p class="mut">No photos yet.</p>'}</div>
+    <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="bp-ok">Done</button></div>`, () => {
+    const marks = () => { document.querySelectorAll('#sheet [data-bp]').forEach(t => t.classList.toggle('on', set.has(t.dataset.bp))); $('#bp-n').textContent = set.size; };
+    document.querySelectorAll('#sheet [data-bp]').forEach(t => t.onclick = () => { const id = t.dataset.bp; set.has(id) ? set.delete(id) : set.add(id); marks(); });
+    $('#bp-all').onclick = () => { P.forEach(p => set.add(p.id)); marks(); };
+    $('#bp-none').onclick = () => { set.clear(); marks(); };
+    $('#bp-ok').onclick = () => backupSheet(set);
+  });
+}
+async function exportBackup(opts) {
+  toast('Preparing backup...', 60000);
+  const pk = opts.photos, [allPh, nt, al, meta] = await Promise.all([
+    all('photos').then(r => r.filter(p => !p.deleted)), opts.notes ? all('notes') : [], opts.albums ? all('albums') : [], opts.songs ? all('meta') : []]);
+  const ph = allPh.filter(p => !pk || pk.has(p.id)), sgs = meta.filter(m => m.id.startsWith('song')), parts = [], list = [];  for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
+  sgs.forEach(x => parts.push(x.blob));
+  const inf = opts.info ? { me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, mine: letters('mine'), inbox: letters('inbox') } : {};
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, ...inf, notes: nt, albums: al, photos: list,
+    songs: sgs.map(x => ({ id: x.id, title: x.title, type: x.type, size: x.blob.size, date: x.date })) }));
+  const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head, ...parts], { type: 'application/octet-stream' });
+  const name = 'mochi-backup-' + new Date().toISOString().slice(0, 10) + '.mochi';
+  const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Backup saved: ' + name, 4500);
+}
+$('#restore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    toast('Restoring...', 60000);
+    const n = new Uint32Array(await f.slice(0, 4).arrayBuffer())[0];
+    const head = JSON.parse(new TextDecoder().decode(await f.slice(4, 4 + n).arrayBuffer()));
+    let off = 4 + n;
+    const phs = head.photos || [], rows = [];
+    for (const m of phs) {
+      const { bs, bt, ts, ...rest } = m; const blob = f.slice(off, off + bs, bt); off += bs;
+      const thumb = ts ? f.slice(off, off + ts, 'image/jpeg') : null; off += ts;
+      rows.push({ ...rest, blob, thumb });
+    }
+    await putAll('photos', rows);
+    const srows = [];
+    for (const x of head.songs || (head.song ? [{ id: 'song', ...head.song }] : [])) { const blob = f.slice(off, off + x.size, x.type); off += x.size; srows.push({ id: x.id, title: x.title, type: x.type, date: x.date, blob }); }
+    await putAll('meta', srows);
+    await putAll('notes', head.notes || []);
+    await putAll('albums', head.albums || []);
+    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title; if (head.letter) addLetter('inbox', { text: head.letter, from: head.from, date: head.date });
+    for (const k of ['mine', 'inbox']) (head[k] || []).slice().reverse().forEach(l => addLetter(k, l));
+    await load(); toast(head.letter && !phs.length && !head.me ? 'Your letter is here' : 'Restored ' + pl(phs.length, 'photo')); go('home');
+  } catch (err) { toast('That file is not a Mochi backup', 4000); }
+};
+
+/* ---------- start ---------- */
+function look() { document.documentElement.style.setProperty('--h', S.hue || 340); document.documentElement.dataset.theme = S.night === '1' ? 'night' : 'soft'; }
+look();
+/* The Android back button asks the page first: close the sheet or viewer, leave select mode, or go back to Home. */
+window.mochiBack = () => {
+  if (!$('#gal').hidden) { $('#gal').hidden = true; return true; }
+  if (!$('#show').hidden) { stopShow(); return true; }
+  if (!$('#sheet').hidden) { hideSheet(); return true; }
+  if (!$('#viewer').hidden) { closeViewer(); return true; }
+  if (selMode) { endSelect(); renderPhotos(); return true; }
+  if (!$('#lock').hidden) return false;
+  if (view !== 'home') { go('home'); return true; }
+  return false;
+};
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+window.addEventListener('unhandledrejection', e => toast('Error: ' + ((e.reason && (e.reason.message || e.reason.name)) || e.reason), 9000));
+window.addEventListener('error', e => toast('Error: ' + e.message, 9000));
+buildPad();
+lockScreen(S.pinHash ? 'unlock' : 'create', false);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/MochiApp/.test(navigator.userAgent)) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
