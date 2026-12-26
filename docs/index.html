@@ -156,6 +156,18 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 #env.open .flap{transform:rotateX(180deg)}#env.open .envbox b{top:-30px;font-size:64px}
 #env em{position:absolute;bottom:-40px;font-size:26px;font-style:normal;animation:rise 1.6s ease-out forwards}
 @keyframes rise{to{transform:translateY(-90vh);opacity:0}}@keyframes bob{50%{transform:translateY(-8px)}}
+.love{text-align:center;background:var(--surface);border:1.5px solid var(--line);border-radius:28px;padding:18px 12px;margin:12px 0;box-shadow:var(--shadow);color:var(--ink)}
+.love i{font-style:normal;font-size:28px}.love .count{display:block;font-size:76px;line-height:1.1;font-weight:800}.love b{display:block;font-size:20px}.love small{display:block;margin-top:6px;color:var(--muted)}
+.memo>b{display:inline-block;background:#ff5c8a;color:#fff;border-radius:99px;padding:4px 14px;margin-bottom:6px}
+.memo .strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;margin:12px 0 0;padding:0}
+.memo .strip img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#fff;padding:6px 6px 18px;border-radius:8px;box-shadow:0 8px 18px -8px #0007;transform:rotate(-3deg)}.memo .strip img:nth-child(even){transform:rotate(3deg)}.memo .strip img:only-child{grid-column:1/-1}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:center}
+.counts div{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 6px;box-shadow:var(--shadow)}
+.counts strong{display:block;font-size:28px;line-height:1.2;color:var(--ink)}.counts small{display:block;color:var(--muted);font-size:12px}
+.acard:only-child{grid-column:1/-1}.acard:only-child .acov{aspect-ratio:4/3}
+.bars{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:6px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.bars div{margin:10px 0;color:var(--ink)}.bars span{float:right;color:var(--muted)}
+.bars i{display:block;height:10px;margin-top:4px;border-radius:9px;background:var(--line);overflow:hidden}.bars u{display:block;height:100%;border-radius:9px;background:#ff5c8a}
 </style>
 <link rel="stylesheet" href="old.css">
 <style>#app .view{max-width:640px;margin:0 auto;padding:14px 16px 130px}.tabbar button{border:0;background:none}.music{margin-bottom:24px}
@@ -425,8 +437,8 @@ function renderHome() {
     ? `<p class="hs-kicker">Photo of the Month</p><div class="frame" id="frame"><div class="print"><div class="print-photo"><img id="fimg" class="hs-img on" alt=""></div><span class="print-cap" id="fcap"></span></div></div><p class="print-note" id="fnote"></p>`
     : `<div class="print print-empty" onclick="openGallery()"><span class="print-photo"></span><span class="print-cap">Add our first photo</span></div>`)
     + `</div><div class="hero-copy"><p class="greet">${hi}, ${esc(me)} 💗</p>` + (t
-    ? `<h1 class="display hero-title"><span class="count">${t.days}</span> days of you and <span class="hero-name">${esc(her)}</span></h1><p class="muted hero-sub"><span class="pill">${pl(t.m, 'month')}</span><span class="pill">${pl(t.d, 'day')}</span> since ${t.since}</p>
-      <div class="chips"><div class="chip"><span><strong>${t.mon ? 'Monthsary in ' + pl(t.mon, 'day') : 'Happy monthsary! 💗'}</strong><small>Every month</small></span></div><div class="chip"><span><strong>Anniversary in ${pl(t.ann, 'day')}</strong><small>${t.since.replace(/, \d+$/, '')}</small></span></div><div class="chip"><span><strong>Day ${t.mile} in ${pl(t.mileIn, 'day')}</strong><small>Next milestone</small></span></div></div>`
+    ? `<div class="love"><i>💗</i><span class="count">${t.days}</span><b>days of you and <span class="hero-name">${esc(her)}</span></b><small>${pl(t.m, 'month')}, ${pl(t.d, 'day')} · since ${t.since}</small></div>
+      <div class="bars">${[['Monthsary', t.mon, 31], ['Anniversary', t.ann, 365], ['Day ' + t.mile, t.mileIn, 100]].map(([n, d, max]) => `<div><b>${n}</b><span>${d ? pl(d, 'day') : 'Today! 💗'}</span><i><u style="width:${Math.max(4, Math.min(100, 100 - d / max * 100))}%"></u></i></div>`).join('')}</div>`
     : `<h1 class="display hero-title">${esc(S.title || 'Our story')}</h1><p class="muted hero-sub">Count your days together.</p><button class="btn small" onclick="go('settings')">Set our anniversary</button>`) + `</div></section>`;
   html += `<div class="card music"><span class="disc" id="disc"></span><div class="mt"><b>${esc(song ? song.title : 'Our song')}</b><span class="mut">${song ? pl(songs.length, 'song') : 'No song yet'}</span></div>${song
     ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><button class="ib" id="mnext" aria-label="Next song"><svg class="i"><use href="#i-right"/></svg></button><button class="ib" id="mchange" aria-label="Songs"><svg class="i"><use href="#i-music"/></svg></button>`
@@ -438,7 +450,7 @@ function renderHome() {
   const otd = P.filter(p => { const d = new Date(p.date); return d.getMonth() === now.getMonth() && d.getDate() === now.getDate() && d.getFullYear() < now.getFullYear(); });
   if (otd.length) html += `<section class="block"><h2>On this day</h2>${strip(otd.slice(0, 12))}</section>`;
   const mem = memories();
-  if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card"><b>${pl(g.ago, 'year')} ago</b><div class="mut">${MONTHS[now.getMonth()]} ${g.yr}</div>
+  if (mem.length) html += `<h2>Memories</h2>` + mem.map(g => `<div class="card memo"><b>${pl(g.ago, 'year')} ago</b><div class="mut">${MONTHS[now.getMonth()]} ${g.yr}</div>
     <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
   html += `<section class="block"><div class="block-head"><h2>Latest</h2><button class="btn small" onclick="go('photos')">All photos</button></div>${strip(P.slice(0, 12))}</section>
     <div class="stats">${[[P.length, 'photos'], [AL.length, 'albums'], [P.filter(p => p.fav).length, 'hearts'], [N.length, 'notes']].map(x => `<a><strong>${x[0]}</strong><span>${x[1]}</span></a>`).join('')}</div>`;
