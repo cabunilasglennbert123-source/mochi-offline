@@ -143,11 +143,40 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 </style>
 <link rel="stylesheet" href="old.css">
 <style>#app .view{max-width:640px;margin:0 auto;padding:14px 16px 130px}.tabbar button{border:0;background:none}.music{margin-bottom:24px}
+#app .grid,#gal .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:6px}
+#gal #glist{flex:1;min-height:0}
+#app .grid .tile,#gal .grid .tile{display:block;position:relative;width:100%;height:auto;aspect-ratio:1;margin:0;padding:0;overflow:hidden}
+#app .grid .tile img,#gal .grid .tile img{position:static;width:100%;height:100%;object-fit:cover;opacity:1}
+.tabbar .tab-add{background:var(--grad);color:#fff}
+/* polish */
+header.top{padding-left:16px;padding-right:12px;gap:8px}
+#v-home .hero{display:block;padding:0;text-align:center}
+#v-home .hs-kicker{font:500 20px var(--display);margin:2px 0 20px;color:var(--rose-2)}
+#v-home .frame{width:min(70vw,300px);margin:0 auto 26px}#v-home .hero-print .print{width:100%}
+#v-home .print-empty{width:min(70vw,290px);margin:8px auto 24px}
+#v-home .greet{justify-content:center;margin-bottom:4px}
+#v-home .hero-title{font-size:clamp(32px,9vw,44px);margin-bottom:6px}
+#v-home .hero-sub{margin:0 0 12px}
+#v-home .chips{display:grid;grid-template-columns:1fr 1fr;text-align:left}
+#v-home .music{margin:20px 0 26px;border-radius:999px;padding:10px 12px 10px 10px}
+#v-home .block h2{margin:0}#v-home .block{margin-bottom:24px}
+#app .head{min-height:72px;margin-bottom:10px}
+#v-photos input[type=search]{border-radius:999px;padding:12px 18px}
+.filters{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:10px}.filters #fpl{grid-column:1/-1}
+.filters select,.filters .btn{width:100%;max-width:none;min-height:42px;padding:0 12px;font-size:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#anew{width:100%;min-height:46px}
+#v-albums>.card.mut,#v-notes .card>span.mut{display:block;text-align:center;padding-top:92px;background:var(--cat-face) center 14px/74px no-repeat,var(--surface)}
+#v-notes .card>span.mut{background-color:transparent}
+#v-notes .btn.main,#v-settings .btn.main{width:100%}
+#vtop{justify-content:flex-end;background:linear-gradient(#000a,transparent)}#vtop button{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}#vclose{margin-right:auto}#vtop .sp{display:none}
+.sbox{box-shadow:0 -12px 40px -12px #0006}.sbox .row select{flex:1;max-width:none;min-height:44px}.sbox .row .btn{flex:1}
 #gal{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}#gal .row{padding:10px}#glist{overflow:auto;flex:1;padding:0 6px 20px;align-content:start}#gal .tile .c{display:flex}
 #show{position:fixed;inset:0;z-index:95;background:#150b0f;display:flex;align-items:center;justify-content:center}#show img{max-width:100%;max-height:100%}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
 <symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
@@ -180,7 +209,7 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 
 <div id="app" hidden>
   <header class="top"><span class="brand-mark"></span><b class="brand-name" id="brand">Our story</b><span class="sp"></span>
-    <button class="hb" id="hplaces" aria-label="Places">📍</button><button class="hb" id="hshow" aria-label="Slideshow"><svg class="i"><use href="#i-play"/></svg></button><button class="hb" id="hset" aria-label="Settings"><svg class="i"><use href="#i-sliders"/></svg></button></header>
+    <button class="hb" id="hplaces" aria-label="Places"><svg class="i"><use href="#i-pin"/></svg></button><button class="hb" id="hshow" aria-label="Slideshow"><svg class="i"><use href="#i-play"/></svg></button><button class="hb" id="hset" aria-label="Settings"><svg class="i"><use href="#i-sliders"/></svg></button></header>
   <main>
     <section class="view" id="v-home"></section>
     <section class="view" id="v-photos" hidden></section>
@@ -210,7 +239,7 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
   <div id="vtop"><button id="vclose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><span class="sp"></span>
     <button id="vinfo" aria-label="Details">✎</button><button id="vheart" aria-label="Heart">♡</button><button id="valb" aria-label="Add to album"><svg class="i"><use href="#i-folder"/></svg></button><button id="vdel" aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div>
   <button class="arr" id="vprev" style="left:0"><svg class="i"><use href="#i-left"/></svg></button><button class="arr" id="vnext" style="right:0"><svg class="i"><use href="#i-right"/></svg></button>
-  <div id="vbox"></div>
+  <div id="vbox"></div><p id="vcap" style="position:absolute;left:16px;right:16px;bottom:28px;text-align:center;color:#fff;text-shadow:0 1px 6px #000;pointer-events:none"></p>
 </div>
 <div id="sheet" hidden></div><div id="gal" hidden></div><div id="show" hidden><img alt=""></div>
 <div id="toast" hidden></div>
@@ -346,10 +375,10 @@ function renderHome() {
     + `</div><div class="hero-copy"><p class="greet">${hi}, ${esc(me)} 💗</p>` + (t
     ? `<h1 class="display hero-title"><span class="count">${t.days}</span> days of you and ${esc(her)}</h1><p class="muted hero-sub">${pl(t.m, 'month')}, ${pl(t.d, 'day')} since ${t.since}</p>
       <div class="chips"><div class="chip"><span><strong>Anniversary in ${pl(t.ann, 'day')}</strong><small>${t.since.replace(/, \d+$/, '')}</small></span></div><div class="chip"><span><strong>Day ${t.mile} in ${pl(t.mileIn, 'day')}</strong><small>Next milestone</small></span></div></div>`
-    : `<h1 class="display hero-title">${esc(S.title || 'Our story')}</h1><p class="muted hero-sub">Add your anniversary in Settings to count your days together.</p>`) + `</div></section>`;
+    : `<h1 class="display hero-title">${esc(S.title || 'Our story')}</h1><p class="muted hero-sub">Count your days together.</p><button class="btn small" onclick="go('settings')">Set our anniversary</button>`) + `</div></section>`;
   html += `<div class="card music">${song
     ? `<button class="play" id="mplay" aria-label="Play or pause"><svg class="i fill"><use href="#i-play"/></svg></button><div class="mt"><b>${esc(song.title)}</b><span class="mut">Our song</span></div><button class="btn small" id="mchange">Change</button>`
-    : `<div class="mt"><b>Our song</b><span class="mut">Add a song and play it here.</span></div><button class="btn small main" id="mchange">Choose song</button>`}</div>`;
+    : `<span class="play"><svg class="i"><use href="#i-music"/></svg></span><div class="mt"><b>Our song</b><span class="mut">No song yet</span></div><button class="btn small main" id="mchange">Choose song</button>`}</div>`;
   const strip = L => `<div class="strip">${L.map(p => `<button class="strip-item" onclick="openViewer(${P.indexOf(p)})"><img src="${thumbUrl(p)}" alt=""></button>`).join('')}</div>`;
   if (waiting) html += `<div class="card">🎁 ${pl(waiting, 'surprise')} waiting to open</div>`;
   const ln = N.find(n => !(n.openOn > Date.now()));
@@ -375,7 +404,7 @@ function startFrame(imgs) {
     h.style.cssText = `left:${k % 2 ? 92 + Math.random() * 10 : -8 - Math.random() * 8}%;top:${(k * 11 + 4) % 92}%;font-size:${14 + Math.random() * 16}px;animation-delay:${(Math.random() * 3).toFixed(1)}s;opacity:${.6 + Math.random() * .4}`;
     f.appendChild(h);
   }
-  const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fcap').textContent = '♥ ' + new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + ' ♥'; i++; };
+  const show = () => { const p = imgs[i % imgs.length]; $('#fimg').src = urls.get(p.id + 'f') || (urls.set(p.id + 'f', URL.createObjectURL(p.blob)), urls.get(p.id + 'f')); $('#fcap').textContent = p.caption || '♥ ' + new Date(p.date).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + ' ♥'; i++; };
   show(); if (imgs.length > 1) frameTimer = setInterval(show, 6000);
 }
 $('#songpick').onchange = async e => {
@@ -397,9 +426,9 @@ function renderPhotos() {
   const L = vis(), al = AL.find(a => a.id === albumF), years = [...new Set(P.map(p => new Date(p.date).getFullYear()))].sort((a, b) => b - a);
   let html = `<div class="head"><h1>${al ? esc(al.name) : 'Photos'}</h1><div class="mut">${pl(L.length, 'item')}</div></div>
     <input id="fq" type="search" placeholder="Search captions, places, dates" value="${esc(q)}">
-    <div class="row" style="margin-top:8px"><button class="btn small" id="ffav">${favF ? '♥ Hearted' : '♡ Hearted'}</button>${placeF ? `<button class="btn small" id="fpl">📍 ${esc(placeF)} ✕</button>` : ''}<select id="fy"><option value="">All years</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select>
+    <div class="filters"><button class="btn small" id="ffav">${favF ? '♥ Hearted' : '♡ Hearted'}</button>${placeF ? `<button class="btn small" id="fpl">📍 ${esc(placeF)} ✕</button>` : ''}<select id="fy"><option value="">All years</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}</select>
     <select id="fm"><option value="">Any month</option>${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select></div>
-    <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn small" id="selbtn">Select</button><button class="btn small main" id="addbtn">+ Add</button></div>`;
+    <div class="tools"><button class="btn small" id="selbtn">Select</button><button class="btn small main" id="addbtn">+ Add</button></div>`;
   if (al) html += `<div class="row" style="margin-top:10px"><button class="btn small" id="aclear">All photos</button><button class="btn small" id="aren">Rename</button><button class="btn small bad" id="adel">Delete album</button></div>`;
   if (!L.length) html += `<div class="card" style="margin-top:16px;text-align:center">${P.length ? 'Nothing here.' : 'No photos yet.<br>Tap <b>+ Add</b> to choose photos or videos from your phone.'}</div>`;
   let last = '';
@@ -500,8 +529,15 @@ function makeThumb(file) {
   });
 }
 $('#pick').onchange = e => { const l = [...e.target.files]; e.target.value = ''; addFiles(l.map(f => async () => f)); };
-async function addFiles(files) {
+function addFiles(files) {
   if (!files.length) return;
+  const y = new Date().getFullYear();
+  showSheet(`<h2>Add ${pl(files.length, 'item')}</h2><label>Month and year</label><div class="row"><select id="um"><option value="">Keep original date</option>${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select><select id="uy">${Array.from({ length: 30 }, (_, i) => `<option>${y - i}</option>`).join('')}</select></div><label>Caption (optional)</label><input id="uc" maxlength="120" placeholder="Write a caption"><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="uok">Save</button><button class="btn" id="uno">Cancel</button></div>`, () => {
+    $('#uno').onclick = hideSheet;
+    $('#uok').onclick = () => { const m = $('#um').value, yr = +$('#uy').value, cap = $('#uc').value.trim(); hideSheet(); saveFiles(files, m, yr, cap); };
+  });
+}
+async function saveFiles(files, month, year, caption) {
   let ok = 0, problem = '';
   for (let i = 0; i < files.length; i++) {
     toast('Saving ' + (i + 1) + ' of ' + files.length + '...', 60000);
@@ -511,7 +547,7 @@ async function addFiles(files) {
       /* inside the Android app, a plain copy of the file saves reliably (the picked file is only a link to the gallery) */
       const blob = f.size < 25e6 ? new Blob([await f.arrayBuffer()], { type }) : f;   /* big videos are kept as they are, to save memory */
       const thumb = await makeThumb(blob).catch(() => null);
-      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, date: f.lastModified || Date.now(), fav: false, albums: view === 'photos' && albumF ? [albumF] : [] });
+      await put('photos', { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name: f.name, type, blob, thumb, caption, date: month === '' ? f.lastModified || Date.now() : new Date(year, +month, Math.min(28, new Date(f.lastModified || Date.now()).getDate()), 12).getTime(), fav: false, albums: view === 'photos' && albumF ? [albumF] : [] });
       ok++;
     } catch (err) { problem = (err && (err.message || err.name)) || 'unknown error'; }
   }
@@ -574,7 +610,7 @@ function openViewer(i, mode) {
   vIndex = (i + L.length) % L.length; const p = L[vIndex];
   if (vUrl) URL.revokeObjectURL(vUrl); vUrl = URL.createObjectURL(p.blob);
   $('#vbox').innerHTML = p.type.startsWith('video/') ? `<video src="${vUrl}" controls playsinline autoplay></video>` : `<img src="${vUrl}" alt="">`;
-  $('#vheart').textContent = p.fav ? '♥' : '♡'; $('#viewer').hidden = false;
+  $('#vcap').textContent = p.caption || ''; $('#vheart').textContent = p.fav ? '♥' : '♡'; $('#viewer').hidden = false;
 }
 const closeViewer = () => { $('#viewer').hidden = true; $('#vbox').innerHTML = ''; if (vUrl) URL.revokeObjectURL(vUrl); vUrl = null; if (view === 'photos') renderPhotos(); else if (view === 'home') renderHome(); };
 $('#vclose').onclick = closeViewer;
