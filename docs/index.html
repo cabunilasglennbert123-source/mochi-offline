@@ -144,6 +144,18 @@ select{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);backg
 .pick .tile .c{display:flex}
 .sitem{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:700;margin-bottom:8px}
 #v-photos .tile,#v-photos .tile img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#v-photos .tile img{pointer-events:none}
+.paper{background:repeating-linear-gradient(#fffaf3 0 31px,#f3c9d2 31px 32px);color:#4a2530;border:2px solid #f2a7b8;border-radius:18px;padding:16px 20px;margin-bottom:12px;text-align:center;box-shadow:0 8px 24px -10px #0005}
+.paper .lseal{font-size:44px}.ptext,.psign{font:400 24px/32px var(--hand);white-space:pre-wrap;text-align:left;margin:0}.psign{text-align:right;margin-top:32px}
+.paper textarea,.paper input{background:transparent;border:0;width:100%;color:#4a2530;font:400 24px/32px var(--hand)}.paper textarea{min-height:192px}
+.lrow{display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin-bottom:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:left}.lrow b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#v-notes .note{display:block}
+#env{position:fixed;inset:0;z-index:88;border:0;background:rgba(60,15,35,.82);color:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
+.envbox{position:relative;width:240px;height:160px;border-radius:14px;background:linear-gradient(#ffd3de,#ffb3c6);box-shadow:0 18px 40px #0007;animation:bob 1.6s ease-in-out infinite;perspective:600px}
+.envbox .flap{position:absolute;inset:0 0 auto;height:90px;background:#ff8fab;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s}
+.envbox b{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:40px;transition:top .9s .5s,font-size .9s .5s}
+#env.open .flap{transform:rotateX(180deg)}#env.open .envbox b{top:-30px;font-size:64px}
+#env em{position:absolute;bottom:-40px;font-size:26px;font-style:normal;animation:rise 1.6s ease-out forwards}
+@keyframes rise{to{transform:translateY(-90vh);opacity:0}}@keyframes bob{50%{transform:translateY(-8px)}}
 </style>
 <link rel="stylesheet" href="old.css">
 <style>#app .view{max-width:640px;margin:0 auto;padding:14px 16px 130px}.tabbar button{border:0;background:none}.music{margin-bottom:24px}
@@ -430,21 +442,58 @@ function renderHome() {
     <div class="strip" style="margin-top:8px">${g.items.slice(0, 12).map(p => `<img src="${thumbUrl(p)}" onclick="openViewer(${P.indexOf(p)})" alt="">`).join('')}</div></div>`).join('');
   html += `<section class="block"><div class="block-head"><h2>Latest</h2><button class="btn small" onclick="go('photos')">All photos</button></div>${strip(P.slice(0, 12))}</section>
     <div class="stats">${[[P.length, 'photos'], [AL.length, 'albums'], [P.filter(p => p.fav).length, 'hearts'], [N.length, 'notes']].map(x => `<a><strong>${x[0]}</strong><span>${x[1]}</span></a>`).join('')}</div>`;
-  $('#v-home').innerHTML = `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(me)}</b><div class="mut">${S.letter ? 'A letter is waiting' : 'Write a letter'}</div></div><button class="btn small btn-primary main" id="eopen">${S.letter ? 'Open me' : 'Write'}</button></div>` + html;
-  $('#eopen').onclick = () => S.letter ? openLetter() : writeLetter();
+  const got = letters('inbox');
+  $('#v-home').innerHTML = (got.length ? `<div class="card env"><span style="font-size:32px">💌</span><div style="flex:1;min-width:0"><b>For you, ${esc(me)}</b><div class="mut">A letter is waiting</div></div><button class="btn small btn-primary main" id="eopen">Open me</button></div>` : `<div class="card env"><span style="font-size:32px">✍️</span><div style="flex:1;min-width:0"><b>Love letter</b><div class="mut">Write one in Notes</div></div><button class="btn small btn-primary main" id="ewrite">Write</button></div>`) + html;
+  if (got.length) $('#eopen').onclick = () => openLetter();
+  else $('#ewrite').onclick = () => { go('notes'); writeLetter(); };
   $('#v-home .hero-print').after($('#v-home .music'));
   $('#mchange').onclick = () => songs.length ? songList() : $('#songpick').click();
   if (songs.length) $('#mnext').onclick = () => playSong(songs.indexOf(song) + 1);
   if (song) { $('#mplay').onclick = () => { aud.paused ? aud.play().catch(() => toast('Could not play this song')) : aud.pause(); }; playIcon(); }
   if (imgs.length) startFrame(thisMonth.length ? thisMonth : imgs);
 }
-function openLetter() {
-  showSheet(`<h2>💌 For you</h2><p style="font:400 22px/1.5 var(--hand);white-space:pre-wrap;margin-bottom:14px">${esc(S.letter)}</p><div class="row"><button class="btn btn-primary main" id="lclose">Close</button><button class="btn" id="ledit">Edit</button><button class="btn" id="lfile">Save letter file</button></div>`, () => { $('#lclose').onclick = hideSheet; $('#ledit').onclick = writeLetter; $('#lfile').onclick = exportLetter; });
+/* Letters are kept: "inbox" = received, "mine" = written here. Neither has edit or delete. */
+function letters(k) {
+  if (k === 'inbox' && S.letter) { const l = S.letter; S.removeItem('letter'); addLetter('inbox', { text: l }); }  // keep the old letter
+  return JSON.parse(S.getItem('letters-' + k) || '[]');
+}
+function addLetter(k, l) {
+  const L = JSON.parse(S.getItem('letters-' + k) || '[]');
+  if (!l.text || L.some(x => x.text === l.text && x.from === (l.from || ''))) return;
+  L.unshift({ text: l.text, from: l.from || '', date: l.date || Date.now() });
+  S.setItem('letters-' + k, JSON.stringify(L));
+}
+/* Envelope first: one tap plays our song, opens the flap and lets hearts float up. */
+function openLetter(k = 'inbox', n = 0) {
+  if (!letters(k)[n] || $('#env')) return;
+  const e = document.createElement('button'); e.id = 'env';
+  e.innerHTML = '<span class="envbox"><i class="flap"></i><b>💗</b></span><span>Tap to open</span>';
+  e.onclick = () => {
+    if (e.classList.contains('open')) return;
+    if (songs.length && aud.paused) aud.play().catch(() => {});
+    e.classList.add('open');
+    for (let i = 0; i < 18; i++) { const h = document.createElement('em'); h.textContent = i % 3 ? '💗' : '💕'; h.style.left = Math.random() * 92 + '%'; h.style.animationDelay = Math.random() * .5 + 's'; e.append(h); }
+    setTimeout(() => { e.remove(); showLetter(k, n); }, 1700);
+  };
+  document.body.append(e);
+}
+function showLetter(k, n) {
+  const l = letters(k)[n]; if (!l) return;
+  showSheet(`<div class="paper"><div class="lseal">💌</div><p class="ptext">${esc(l.text)}</p><p class="psign">${l.from ? 'Love, ' + esc(l.from) + ' 💗' : '💗'}</p><small>${fmt(l.date)}</small></div><div class="row"><button class="btn btn-primary main" id="lclose">Close</button>${k === 'mine' ? '<button class="btn" id="lfile">Send (save file)</button>' : ''}</div>`,
+    () => { $('#lclose').onclick = hideSheet; if (k === 'mine') $('#lfile').onclick = () => exportLetter(l); });
 }
 function writeLetter() {
-  showSheet(`<h2>Your letter</h2><textarea id="ltxt" style="min-height:180px" placeholder="Write something sweet...">${esc(S.letter || '')}</textarea><div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="lsave">Save</button><button class="btn" id="lno">Cancel</button></div>`, () => {
-    $('#lno').onclick = hideSheet; $('#lsave').onclick = () => { S.letter = $('#ltxt').value.trim(); hideSheet(); renderHome(); };
+  showSheet(`<div class="paper"><div class="lseal">✍️</div><textarea id="ltxt" placeholder="Dear langga..."></textarea><input id="lfrom" placeholder="Love, (your name)" value="${esc(S.me || '')}"></div><div class="row"><button class="btn btn-primary main" id="lsave">Keep letter</button><button class="btn" id="lno">Cancel</button></div>`, () => {
+    $('#lno').onclick = hideSheet;
+    $('#lsave').onclick = () => {
+      const text = $('#ltxt').value.trim(); if (!text) return toast('Write something first');
+      addLetter('mine', { text, from: $('#lfrom').value.trim() }); hideSheet(); renderNotes();
+    };
   });
+}
+function lettersHtml() {
+  const list = (k, title, empty) => `<h2>${title}</h2>` + (letters(k).map((l, n) => `<button class="lrow" onclick="openLetter('${k}',${n})"><span>💌</span><b>${esc(l.text.slice(0, 40))}</b><small>${fmt(l.date)}</small></button>`).join('') || `<p class="mut">${empty}</p>`);
+  return `<div class="card"><button class="btn btn-primary main" style="width:100%" onclick="writeLetter()">✍️ Write a love letter</button>${list('mine', 'My letters', 'Nothing written yet.')}${list('inbox', 'For you', 'No letter received yet.')}</div>`;
 }
 function playIcon() { const u = document.querySelector('#mplay use'); if (u) u.setAttribute('href', aud.paused ? '#i-play' : '#i-pause'); $('#disc')?.classList.toggle('spin', !aud.paused); }
 aud.addEventListener('play', playIcon); aud.addEventListener('pause', playIcon);
@@ -780,7 +829,7 @@ $('#viewer').addEventListener('touchend', e => { const d = e.changedTouches[0].c
 /* ---------- notes ---------- */
 function renderNotes() {
   const now = Date.now();
-  $('#v-notes').innerHTML = `<div class="head"><h1>Notes</h1><div class="mut">Little love letters</div></div><div class="card"><label style="margin-top:0">Write a note</label>
+  $('#v-notes').innerHTML = `<div class="head"><h1>Notes</h1><div class="mut">Little love letters</div></div>${lettersHtml()}<div class="card"><label style="margin-top:0">Write a note</label>
     <textarea id="nt" placeholder="Something sweet..."></textarea>
     <label>Keep it sealed until (optional)</label><input type="date" id="nd">
     <div class="row" style="margin-top:12px"><button class="btn btn-primary main" id="nsave">Save note</button></div></div>
@@ -836,8 +885,8 @@ async function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return 'ok';
 }
-async function exportLetter() {
-  const head = new TextEncoder().encode(JSON.stringify({ v: 2, letter: S.letter, photos: [], songs: [] }));
+async function exportLetter(l) {
+  const head = new TextEncoder().encode(JSON.stringify({ v: 2, letter: l.text, from: l.from, date: l.date, photos: [], songs: [] }));
   const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head], { type: 'application/octet-stream' });
   const name = 'mochi-letter-' + new Date().toISOString().slice(0, 10) + '.mochi';
   const r = await saveFile(out, name); toast(r && r !== 'ok' ? r : 'Letter saved: ' + name, 4500);
@@ -882,7 +931,7 @@ async function exportBackup(opts) {
     all('photos').then(r => r.filter(p => !p.deleted)), opts.notes ? all('notes') : [], opts.albums ? all('albums') : [], opts.songs ? all('meta') : []]);
   const ph = allPh.filter(p => !pk || pk.has(p.id)), sgs = meta.filter(m => m.id.startsWith('song')), parts = [], list = [];  for (const p of ph) { const { blob, thumb, ...rest } = p; list.push({ ...rest, bs: blob.size, bt: blob.type, ts: thumb ? thumb.size : 0 }); parts.push(blob); if (thumb) parts.push(thumb); }
   sgs.forEach(x => parts.push(x.blob));
-  const inf = opts.info ? { me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, letter: S.letter } : {};
+  const inf = opts.info ? { me: S.me, partner: S.partner, title: S.title, anniv: S.anniv, mine: letters('mine'), inbox: letters('inbox') } : {};
   const head = new TextEncoder().encode(JSON.stringify({ v: 2, ...inf, notes: nt, albums: al, photos: list,
     songs: sgs.map(x => ({ id: x.id, title: x.title, type: x.type, size: x.blob.size, date: x.date })) }));
   const out = new Blob([new Uint8Array(new Uint32Array([head.length]).buffer), head, ...parts], { type: 'application/octet-stream' });
@@ -908,7 +957,8 @@ $('#restore').onchange = async e => {
     await putAll('meta', srows);
     await putAll('notes', head.notes || []);
     await putAll('albums', head.albums || []);
-    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title; if (head.letter) S.letter = head.letter;
+    if (head.me) S.me = head.me; if (head.partner) S.partner = head.partner; if (head.anniv) S.anniv = head.anniv; if (head.title) S.title = head.title; if (head.letter) addLetter('inbox', { text: head.letter, from: head.from, date: head.date });
+    for (const k of ['mine', 'inbox']) (head[k] || []).slice().reverse().forEach(l => addLetter(k, l));
     await load(); toast(head.letter && !phs.length && !head.me ? 'Your letter is here' : 'Restored ' + pl(phs.length, 'photo')); go('home');
   } catch (err) { toast('That file is not a Mochi backup', 4000); }
 };
